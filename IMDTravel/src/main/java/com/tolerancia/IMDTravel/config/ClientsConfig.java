@@ -1,9 +1,12 @@
 package com.tolerancia.IMDTravel.config;
+import java.time.Duration;
+
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 import com.tolerancia.IMDTravel.component.CorrelationAndLoggingFilter;
@@ -24,6 +27,22 @@ public class ClientsConfig {
     @Bean
     RestClient airlinesClient(@Value("${services.airlines.url:http://airlineshub:8080}") String url) {
         return RestClient.builder().baseUrl(url).requestInterceptor(correlationInterceptor()).build();
+    }
+
+    @Bean
+    public RestClient airlinesFlightClient(
+            @Value("${services.airlines.url:http://airlineshub:8080}") String baseUrl,
+            @Value("${imdtravel.flight.read-timeout-ms:800}") long readTimeoutMs) {
+
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofMillis(500));
+        factory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
+
+        return RestClient.builder()
+                .baseUrl(baseUrl)
+                .requestFactory(factory)
+                .requestInterceptor(correlationInterceptor())
+                .build();
     }
 
     @Bean

@@ -10,6 +10,10 @@ server:
 imdtravel:
   sales:
     file: ${IMDTRAVEL_SALES_FILE:/data/sales.jsonl}
+  flight:
+    read-timeout-ms: ${IMDTRAVEL_FLIGHT_READ_TIMEOUT_MS:800}
+    cache-max-age-sec: ${IMDTRAVEL_FLIGHT_CACHE_MAX_AGE_SEC:300}
+    cache-file: ${IMDTRAVEL_FLIGHT_CACHE_FILE:/data/flight-cache.json}
 
 services:
   airlines:
@@ -18,3 +22,16 @@ services:
     url: ${SERVICES_EXCHANGE_URL:http://exchange:8080}
   fidelity:
     url: ${SERVICES_FIDELITY_URL:http://fidelity:8080}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      flight:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: ${IMDTRAVEL_FLIGHT_CB_WINDOW_SIZE:6}
+        minimum-number-of-calls: ${IMDTRAVEL_FLIGHT_CB_MIN_CALLS:3}
+        failure-rate-threshold: ${IMDTRAVEL_FLIGHT_CB_FAILURE_RATE:50}
+        wait-duration-in-open-state: ${IMDTRAVEL_FLIGHT_CB_WAIT_OPEN:5s}
+        permitted-number-of-calls-in-half-open-state: ${IMDTRAVEL_FLIGHT_CB_HALF_OPEN_CALLS:2}
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException$NotFound

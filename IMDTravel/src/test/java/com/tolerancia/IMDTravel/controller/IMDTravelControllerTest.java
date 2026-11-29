@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -45,7 +46,8 @@ class IMDTravelControllerTest {
         BuyTicketResponse expected = new BuyTicketResponse(
                 "tx-1", "IMD100", day, "ana",
                 new BigDecimal("350.50"), new BigDecimal("1927.75"),
-                new BigDecimal("5.50"), Instant.parse("2026-11-23T12:00:00Z"), 350
+                new BigDecimal("5.50"), Instant.parse("2026-11-23T12:00:00Z"), 350,
+                false, List.of()
         );
         when(service.buyTicket("IMD100", day, "ana")).thenReturn(expected);
 

@@ -4,9 +4,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import com.tolerancia.IMDTravel.repository.SalesFileRepository;
+import com.tolerancia.IMDTravel.client.AirlinesFlightGateway;
 import com.tolerancia.IMDTravel.dto.BuyTicketResponse;
 import com.tolerancia.IMDTravel.dto.ExchangeDto;
-import com.tolerancia.IMDTravel.dto.FlightDto;
 import com.tolerancia.IMDTravel.dto.SaleRecord;
 import com.tolerancia.IMDTravel.dto.SellDto;
 
@@ -14,12 +14,15 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 @Service
 public class IMDTravelService {
 
     private final RestClient airlinesClient;
+    private final AirlinesFlightGateway airlinesFlightGateway;
     private final RestClient exchangeClient;
     private final RestClient fidelityClient;
     private final SalesFileRepository salesRepository;
@@ -28,42 +31,44 @@ public class IMDTravelService {
             RestClient airlinesClient,
             RestClient exchangeClient,
             RestClient fidelityClient,
+            AirlinesFlightGateway airlinesFlightGateway,
             SalesFileRepository salesRepository) {
         this.airlinesClient = airlinesClient;
         this.exchangeClient = exchangeClient;
         this.fidelityClient = fidelityClient;
+        this.airlinesFlightGateway = airlinesFlightGateway;
         this.salesRepository = salesRepository;
     }
 
 
     public BuyTicketResponse buyTicket(String flight, LocalDate day, String user) {
         String correlationId = MDC.get("cid");
+        List<String> degradations = new ArrayList<>();
 
-        FlightDto flightInfo = airlinesClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/flight")
-                        .queryParam("flight", flight)
-                        .queryParam("day", day)
-                        .build())
-                .retrieve()
-                .body(FlightDto.class);
+        // 1. Consulta do voo (com Circuit Breaker + timeout + cache com TTL)
+        AirlinesFlightGateway.FlightPriceResult flightPrice = airlinesFlightGateway.getFlightPrice(flight, day);
+        if (flightPrice.fromCache()) {
+            degradations.add("flight-price-cache");
+        }
 
+        // 2. Taxa de câmbio
         ExchangeDto exchange = exchangeClient.get()
                 .uri("/convert")
                 .retrieve()
                 .body(ExchangeDto.class);
 
-        BigDecimal valueUSD = flightInfo.priceUSD();
+        BigDecimal valueUSD = flightPrice.priceUSD();
         BigDecimal valueBRL = valueUSD.multiply(exchange.rate()).setScale(2, RoundingMode.HALF_UP);
         int bonusPoints = valueUSD.intValue();
 
-
+        // 3. Venda do assento
         SellDto sell = airlinesClient.post()
                 .uri("/sell")
                 .body(Map.of("flight", flight, "day", day))
                 .retrieve()
                 .body(SellDto.class);
 
+        // 4. Crédito de bônus
         fidelityClient.post()
                 .uri("/bonus")
                 .body(Map.of("user", user, "bonus", bonusPoints))
@@ -90,7 +95,8 @@ public class IMDTravelService {
                 valueBRL,
                 exchange.rate(),
                 exchange.asOf(),
-                bonusPoints
+                bonusPoints,
+                !degradations.isEmpty(),
+                List.copyOf(degradations)
         );
-    }
-}
+    }}
