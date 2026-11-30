@@ -61,7 +61,11 @@ public class IMDTravelController {
         }
         BuyTicketResponse response =
                 travelService.buyTicket(request.flight(), request.day(), request.user());
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        HttpStatus status = response.degradations() != null
+                && response.degradations().contains(IMDTravelService.DEGRADATION_SELL_OUTCOME_UNKNOWN)
+                ? HttpStatus.OK
+                : HttpStatus.CREATED;
+        return ResponseEntity.status(status).body(response);
     }
 
     @GetMapping("/sales")

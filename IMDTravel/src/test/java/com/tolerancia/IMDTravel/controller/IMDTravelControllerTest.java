@@ -55,4 +55,24 @@ class IMDTravelControllerTest {
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(expected, response.getBody());
     }
+
+    @Test
+    void buyTicketShouldReturn200WhenSellOutcomeIsUnknown() {
+        IMDTravelService service = mock(IMDTravelService.class);
+        SalesFileRepository repository = mock(SalesFileRepository.class);
+        IMDTravelController controller = new IMDTravelController(service, repository);
+
+        LocalDate day = LocalDate.of(2026, 12, 1);
+        BuyTicketResponse uncertain = new BuyTicketResponse(
+                null, "IMD100", day, "ana",
+                new BigDecimal("350.50"), new BigDecimal("1927.75"),
+                new BigDecimal("5.50"), Instant.parse("2026-11-23T12:00:00Z"), 0,
+                true, List.of(IMDTravelService.DEGRADATION_SELL_OUTCOME_UNKNOWN)
+        );
+        when(service.buyTicket("IMD100", day, "ana")).thenReturn(uncertain);
+
+        ResponseEntity<?> response = controller.buyTicket(new BuyTicketRequest("IMD100", day, "ana"));
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(uncertain, response.getBody());
+    }
 }

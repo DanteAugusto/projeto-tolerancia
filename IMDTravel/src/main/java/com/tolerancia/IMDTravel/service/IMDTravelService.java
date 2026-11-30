@@ -5,11 +5,11 @@ import org.springframework.web.client.RestClient;
 
 import com.tolerancia.IMDTravel.repository.SalesFileRepository;
 import com.tolerancia.IMDTravel.client.AirlinesFlightGateway;
+import com.tolerancia.IMDTravel.client.AirlinesSellGateway;
 import com.tolerancia.IMDTravel.client.ExchangeGateway;
 import com.tolerancia.IMDTravel.dto.BuyTicketResponse;
 import com.tolerancia.IMDTravel.dto.ExchangeDto;
 import com.tolerancia.IMDTravel.dto.SaleRecord;
-import com.tolerancia.IMDTravel.dto.SellDto;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -22,21 +22,23 @@ import java.util.Map;
 @Service
 public class IMDTravelService {
 
-    private final RestClient airlinesClient;
+    public static final String DEGRADATION_SELL_OUTCOME_UNKNOWN = "sell-outcome-unknown";
+
     private final AirlinesFlightGateway airlinesFlightGateway;
+    private final AirlinesSellGateway airlinesSellGateway;
     private final ExchangeGateway exchangeGateway;
     private final RestClient fidelityClient;
     private final SalesFileRepository salesRepository;
 
     public IMDTravelService(
-            RestClient airlinesClient,
             RestClient fidelityClient,
             AirlinesFlightGateway airlinesFlightGateway,
+            AirlinesSellGateway airlinesSellGateway,
             ExchangeGateway exchangeGateway,
             SalesFileRepository salesRepository) {
-        this.airlinesClient = airlinesClient;
         this.fidelityClient = fidelityClient;
         this.airlinesFlightGateway = airlinesFlightGateway;
+        this.airlinesSellGateway = airlinesSellGateway;
         this.exchangeGateway = exchangeGateway;
         this.salesRepository = salesRepository;
     }
@@ -63,12 +65,24 @@ public class IMDTravelService {
         BigDecimal valueBRL = valueUSD.multiply(exchange.rate()).setScale(2, RoundingMode.HALF_UP);
         int bonusPoints = valueUSD.intValue();
 
-        // 3. Venda do assento
-        SellDto sell = airlinesClient.post()
-                .uri("/sell")
-                .body(Map.of("flight", flight, "day", day))
-                .retrieve()
-                .body(SellDto.class);
+        // 3. Venda do assento (sem retry, com timeout realista + Circuit Breaker + resposta honesta sob omissão)
+        AirlinesSellGateway.SellResult sell = airlinesSellGateway.sell(flight, day);
+        if (sell.outcomeUnknown()) {
+            degradations.add(DEGRADATION_SELL_OUTCOME_UNKNOWN);
+            return new BuyTicketResponse(
+                    null,
+                    flight,
+                    day,
+                    user,
+                    valueUSD,
+                    valueBRL,
+                    exchange.rate(),
+                    exchange.asOf(),
+                    0,
+                    true,
+                    List.copyOf(degradations)
+            );
+        }
 
         // 4. Crédito de bônus
         fidelityClient.post()
@@ -101,4 +115,5 @@ public class IMDTravelService {
                 !degradations.isEmpty(),
                 List.copyOf(degradations)
         );
-    }}
+    }
+}
