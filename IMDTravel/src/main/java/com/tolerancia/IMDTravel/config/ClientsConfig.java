@@ -47,8 +47,20 @@ public class ClientsConfig {
     }
 
     @Bean
-    RestClient exchangeClient(@Value("${services.exchange.url:http://exchange:8080}") String url) {
-        return RestClient.builder().baseUrl(url).requestInterceptor(correlationInterceptor()).build();
+    RestClient exchangeClient(
+            @Value("${services.exchange.url:http://exchange:8080}") String url,
+            @Value("${imdtravel.exchange.connect-timeout-ms:300}") long connectTimeoutMs,
+            @Value("${imdtravel.exchange.read-timeout-ms:600}") long readTimeoutMs) {
+
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofMillis(connectTimeoutMs));
+        factory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
+
+        return RestClient.builder()
+                .baseUrl(url)
+                .requestFactory(factory)
+                .requestInterceptor(correlationInterceptor())
+                .build();
     }
 
     @Bean

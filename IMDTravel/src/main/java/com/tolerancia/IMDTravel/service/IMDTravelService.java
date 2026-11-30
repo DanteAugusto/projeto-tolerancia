@@ -5,6 +5,7 @@ import org.springframework.web.client.RestClient;
 
 import com.tolerancia.IMDTravel.repository.SalesFileRepository;
 import com.tolerancia.IMDTravel.client.AirlinesFlightGateway;
+import com.tolerancia.IMDTravel.client.ExchangeGateway;
 import com.tolerancia.IMDTravel.dto.BuyTicketResponse;
 import com.tolerancia.IMDTravel.dto.ExchangeDto;
 import com.tolerancia.IMDTravel.dto.SaleRecord;
@@ -23,20 +24,20 @@ public class IMDTravelService {
 
     private final RestClient airlinesClient;
     private final AirlinesFlightGateway airlinesFlightGateway;
-    private final RestClient exchangeClient;
+    private final ExchangeGateway exchangeGateway;
     private final RestClient fidelityClient;
     private final SalesFileRepository salesRepository;
 
     public IMDTravelService(
             RestClient airlinesClient,
-            RestClient exchangeClient,
             RestClient fidelityClient,
             AirlinesFlightGateway airlinesFlightGateway,
+            ExchangeGateway exchangeGateway,
             SalesFileRepository salesRepository) {
         this.airlinesClient = airlinesClient;
-        this.exchangeClient = exchangeClient;
         this.fidelityClient = fidelityClient;
         this.airlinesFlightGateway = airlinesFlightGateway;
+        this.exchangeGateway = exchangeGateway;
         this.salesRepository = salesRepository;
     }
 
@@ -51,11 +52,12 @@ public class IMDTravelService {
             degradations.add("flight-price-cache");
         }
 
-        // 2. Taxa de câmbio
-        ExchangeDto exchange = exchangeClient.get()
-                .uri("/convert")
-                .retrieve()
-                .body(ExchangeDto.class);
+        // 2. Taxa de câmbio (com validação na fronteira + Circuit Breaker + timeout + cache com TTL)
+        ExchangeGateway.ExchangeRateResult exchangeResult = exchangeGateway.getExchangeRate();
+        if (exchangeResult.fromCache()) {
+            degradations.add("exchange-rate-cache");
+        }
+        ExchangeDto exchange = exchangeResult.exchange();
 
         BigDecimal valueUSD = flightPrice.priceUSD();
         BigDecimal valueBRL = valueUSD.multiply(exchange.rate()).setScale(2, RoundingMode.HALF_UP);
