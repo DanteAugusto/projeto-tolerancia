@@ -1,4 +1,5 @@
 package com.tolerancia.IMDTravel.config;
+import java.net.http.HttpClient;
 import java.time.Duration;
 
 import org.slf4j.MDC;
@@ -6,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
@@ -47,8 +49,14 @@ public class ClientsConfig {
             @Value("${imdtravel.sell.connect-timeout-ms:300}") long connectTimeoutMs,
             @Value("${imdtravel.sell.read-timeout-ms:1700}") long readTimeoutMs) {
 
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofMillis(connectTimeoutMs));
+        // Usa JdkClientHttpRequestFactory (java.net.http.HttpClient) em vez de SimpleClientHttpRequestFactory
+        // porque HttpURLConnection faz retry implicito de POST ao receber EOF (sun.net.http.retryPost=true),
+        // o que violaria P3 consumindo 2 assentos sob falha de Omissao.
+        HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofMillis(connectTimeoutMs))
+                .build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
 
         return RestClient.builder()

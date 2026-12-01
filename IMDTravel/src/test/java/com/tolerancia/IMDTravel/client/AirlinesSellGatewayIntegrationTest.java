@@ -22,8 +22,13 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,6 +37,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+
+import com.tolerancia.IMDTravel.config.ClientsConfig;
+import org.springframework.web.client.RestClient;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -213,6 +221,76 @@ class AirlinesSellGatewayIntegrationTest {
         assertEquals(3, sellCalls.get());
         assertEquals(1, salesRepository.findAll().size());
         assertEquals(1, bonusCalls.get());
+    }
+
+    @Test
+    void p3_airlinesSellClientMustNotSilentlyRetryPostOnCleanTcpEofAfterKeepAlive() throws Exception {
+        AtomicInteger serverPosts = new AtomicInteger(0);
+        try (ServerSocket rawServer = new ServerSocket(0)) {
+            Thread t = new Thread(() -> {
+                try {
+                    for (int c = 0; c < 4; c++) {
+                        Socket s = rawServer.accept();
+                        BufferedInputStream in = new BufferedInputStream(s.getInputStream());
+                        OutputStream out = s.getOutputStream();
+                        while (readOneHttpRequest(in)) {
+                            int n = serverPosts.incrementAndGet();
+                            if (n == 1) {
+                                String body = "{\"transactionId\":\"tx-keepalive-1\",\"seatsRemaining\":19}";
+                                String resp = "HTTP/1.1 201 Created\r\n"
+                                        + "Content-Type: application/json\r\n"
+                                        + "Content-Length: " + body.length() + "\r\n"
+                                        + "Connection: keep-alive\r\n\r\n" + body;
+                                out.write(resp.getBytes(StandardCharsets.UTF_8));
+                                out.flush();
+                            } else {
+                                // Omissao real: le toda a requisicao (assento vendido) e fecha o socket sem bytes
+                                s.close();
+                                break;
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {}
+            });
+            t.setDaemon(true);
+            t.start();
+
+            ClientsConfig cfg = new ClientsConfig();
+            RestClient sellClient = cfg.airlinesSellClient("http://127.0.0.1:" + rawServer.getLocalPort(), 300, 1700);
+            AirlinesSellGateway gateway = new AirlinesSellGateway(sellClient);
+
+            // 1a venda confirmada com keep-alive
+            AirlinesSellGateway.SellResult r1 = gateway.sell("IMD200", DAY);
+            assertFalse(r1.outcomeUnknown());
+            assertEquals("tx-keepalive-1", r1.transactionId());
+
+            // 2a venda sofre EOF limpo apos corpo lido -> NAO pode gerar retry implicito no cliente HTTP!
+            assertThrows(Exception.class, () -> gateway.sell("IMD200", DAY));
+            Thread.sleep(150);
+
+            assertEquals(2, serverPosts.get(),
+                    "P3: 2 chamadas ao sell devem gerar exatamente 2 POSTs no servidor (zero retry implicito em EOF)");
+        }
+    }
+
+    private static boolean readOneHttpRequest(BufferedInputStream in) throws IOException {
+        ByteArrayOutputStream headerBuf = new ByteArrayOutputStream();
+        int b, state = 0;
+        while ((b = in.read()) != -1) {
+            headerBuf.write(b);
+            if (b == '\r' && (state == 0 || state == 2)) state++;
+            else if (b == '\n' && (state == 1 || state == 3)) state++;
+            else state = (b == '\r') ? 1 : 0;
+            if (state == 4) break;
+        }
+        if (headerBuf.size() == 0) return false;
+        int contentLength = 0;
+        for (String line : headerBuf.toString(StandardCharsets.ISO_8859_1).split("\r\n")) {
+            if (line.toLowerCase().startsWith("content-length:")) {
+                contentLength = Integer.parseInt(line.substring("content-length:".length()).trim());
+            }
+        }
+        return in.readNBytes(contentLength).length == contentLength;
     }
 
     private static void respondJson(HttpExchange exchange, int status, String json) throws IOException {
