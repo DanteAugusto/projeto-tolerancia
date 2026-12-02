@@ -1,85 +1,132 @@
-# IMDTravel — Tolerância a Falhas (Parte 1 · BASELINE)
+# IMDTravel — Tolerância a Falhas (Parte 1 · BASELINE e Parte 2 · FAULT-TOLERANT)
 
-Implementação do serviço orquestrador **IMDTravel** para a Parte 1 do projeto da disciplina de
-Tolerância a Falhas (DIMAp/UFRN). Conforme exigido na especificação, esta versão (`BASELINE`)
-**não possui mecanismos de tolerância a falhas** (sem timeouts configurados, retries, fallbacks,
-cache ou filas), servindo como linha de base instrumentada para observação e comparação na Parte 2.
+Implementação do serviço orquestrador **IMDTravel** para o projeto da disciplina de Tolerância a
+Falhas (DIMAp/UFRN).
+
+- **Tag `BASELINE` (Parte 1):** versão sem mecanismos de tolerância a falhas, usada como linha de
+  comparação no Passo 1 da Parte 2.
+- **Tag `FAULT-TOLERANT` (Parte 2):** adiciona tolerância a falhas **somente no `IMDTravel`**
+  (sem replicação de containers e sem alterar `AirlinesHub`, `Exchange` ou `Fidelity`), garantindo
+  as propriedades **P1–P7** descritas em `docs/parte2-especificacao.md`.
 
 ## Equipe
 
-- **Paulo Vitor Lima Borge** — Setup inicial, observabilidade (logs JSON/`X-Correlation-Id`), persistência local e `/health`
-- **Jamilly Emilly da Silva Campelo** — Clientes HTTP (`RestClient`), orquestração de compra (`IMDTravelService`) e API REST (`IMDTravelController`)
-- **Dante Augusto Bezerra Pinto** — Infraestrutura Docker/Compose, testes unitários, evidências (`tests/`) e documentação
+- **Paulo Vitor Lima Borge**
+- **Jamilly Emilly da Silva Campelo**
+- **Dante Augusto Bezerra Pinto**
 
-## Linguagem e Framework
+## Stack e Arquitetura
 
-- **Linguagem:** Java 21
-- **Framework:** Spring Boot 4.1.2 (`spring-boot-starter-webmvc` e `spring-boot-starter-restclient`)
-- **Logs estruturados:** Logback (`logback-spring.xml`) emitindo 1 objeto JSON por linha no `stdout` (`ts`, `svc`, `cid`, `event`, `ms`)
-- **Persistência local:** arquivo JSON Lines (`/data/sales.jsonl`) em volume nomeado (`sales-data`) com controle de concorrência via `ReentrantReadWriteLock`
-- **Infraestrutura:** Docker (build multi-stage com Maven + Eclipse Temurin 21 JRE Alpine) e Docker Compose, integrando com as imagens oficiais `baseline` de **AirlinesHub**, **Exchange** e **Fidelity**
-
-## Arquitetura e fluxo de compra
+- **Linguagem / Framework:** Java 21 + Spring Boot 4.1.2 (`spring-boot-starter-webmvc`, `spring-boot-starter-restclient`, `resilience4j-spring-boot3:2.2.0` + `spring-boot-starter-aspectj`)
+- **Observabilidade:** `X-Correlation-Id` propagado nas 4 chamadas + logs JSON estruturados em `stdout` (`ts`, `svc`, `cid`, `event`, `ms`)
+- **Persistência local (volume `sales-data` em `/data`):**
+  - `/data/sales.jsonl` — vendas confirmadas (`GET /sales`)
+  - `/data/flight-cache.json` — cache local de preço de voos com timestamp `cachedAt` e TTL declarado
+  - `/data/exchange-cache.json` — cache local da última taxa válida de câmbio com timestamp `cachedAt` e TTL declarado
+  - `/data/bonus-outbox.jsonl` — fila persistente (`PENDING`/`SENT`) para bônus adiados do Fidelity
+- **Sem replicação:** 4 containers (1 por serviço), subindo via `docker compose up`. Nenhum padrão dependente de múltiplas cópias (`#21 Voting`, `#36 Failover`, `#51 Share the Load`, `#57 Error Correcting Code`) foi utilizado.
 
 ```
-cliente ──POST /buyTicket──▶ IMDTravel ──1. GET  /flight ──▶ AirlinesHub
-                                │      ──2. GET  /convert──▶ Exchange
-                                │      ──3. POST /sell   ──▶ AirlinesHub
-                                │      ──4. POST /bonus  ──▶ Fidelity
+cliente ──POST /buyTicket──▶ IMDTravel ──1. GET  /flight ──▶ AirlinesHub  (Tempo)
+                                │      ──2. GET  /convert──▶ Exchange     (Resposta)
+                                │      ──3. POST /sell   ──▶ AirlinesHub  (Omissão)
+                                │      ──4. POST /bonus  ──▶ Fidelity     (Crash)
                                 ▼
-                     /data/sales.jsonl (GET /sales)
+           /data/ (sales.jsonl, flight-cache.json, exchange-cache.json, bonus-outbox.jsonl)
 ```
 
-- Apenas a porta do `IMDTravel` (`8080`, configurável por `IMDTRAVEL_HOST_PORT`) é exposta ao host.
-- O cabeçalho `X-Correlation-Id` é aproveitado da requisição ou gerado via UUID, retornado na resposta e propagado nas quatro chamadas de saída.
-- Todos os serviços expõem `GET /health` usado nos `healthcheck` do `docker-compose.yml` com `depends_on: condition: service_healthy`. No `IMDTravel`, `/health` verifica permissão de escrita no arquivo de vendas.
+## Como cada falha dos 4 endpoints é tratada
 
-## Catálogo de voos e configuração
+Baseado em **Hanmer (2007)** (*Patterns for Fault Tolerant Software*, caps. 4–7) e **Nygard (2018)** (*Release It!*):
 
-Configurado diretamente via variáveis de ambiente no [`docker-compose.yml`](docker-compose.yml):
+1. **`GET /flight` (`AirlinesFlightGateway` · Tempo):**
+   - `airlinesFlightClient` aplica timeout de leitura (`800 ms`, `#17`, `#19`). Em atraso ou falha, o `@CircuitBreaker(name = "flight")` registra a falha e aciona `fallbackPrice`.
+   - Se houver preço em `/data/flight-cache.json` dentro de `IMDTRAVEL_FLIGHT_CACHE_MAX_AGE_SEC` (`300 s`), segue para o `POST /sell` (`#33`, `#47`) declarando `"flight-price-cache"` (`#56`). Sem cache válido, retorna `503`. `404` é ignorado pelo disjuntor.
 
-| Voo | Preço em `2026-12-01` | Acréscimo por dia | Preço em `2026-12-07` | Assentos/dia |
-|---|---|---|---|---|
-| `IMD100` | US$ 350,50 | US$ 12,25 | US$ 424,00 | 20 |
-| `IMD200` | US$ 420,50 | US$ 12,25 | US$ 494,00 | 20 |
-| `IMD300` | US$ 510,50 | US$ 12,25 | US$ 584,00 | 20 |
+2. **`GET /convert` (`ExchangeGateway` · Resposta):**
+   - `exchangeClient` aplica timeouts (`300 ms`/`600 ms`) e lê a resposta como `JsonNode`, validando número finito dentro de `[5.00, 6.00]` (`#13`, `#14`).
+   - Variantes corrompidas (`0`, negativo, `10^k`, `"5,50"`, `"NaN"`, `"abc"`, `""`) são descartadas sem contaminar o cache nem `/sales` (`#41`), registram falha no `@CircuitBreaker(name = "exchange")` e recorrem ao `/data/exchange-cache.json` se dentro de `120 s` (`"exchange-rate-cache"`). Sem cache válido, retorna `503`.
 
-- **Período:** 7 dias consecutivos (`2026-12-01` a `2026-12-07`), totalizando 21 pares `(voo, dia)` × 20 assentos.
-- **AirlinesHub:** latência de `POST /sell` entre 300 ms e 900 ms.
-- **Exchange:** taxa inicial `5.50`, variando até ±0,3% a cada 10 s dentro da faixa `[5.00, 6.00]`.
+3. **`POST /sell` (`AirlinesSellGateway` · Omissão):**
+   - `airlinesSellClient` usa `JdkClientHttpRequestFactory` (`java.net.http.HttpClient`) com timeouts `300 ms`/`1700 ms` — **evitando o retry implícito de `POST` em EOF do `HttpURLConnection` (`sun.net.http.retryPost`)** — e **zero retries** no código (**P3**, `#35`).
+   - Sob omissão/timeout após envio: `@CircuitBreaker(name = "sell")` contabiliza falha, retorna `SellResult.unknown()`, não grava em `/sales` nem envia bônus, e o controller devolve **HTTP `200`** com `"sell-outcome-unknown"` (**P4**, `#56`).
+   - `404` e `409` são ignorados pelo disjuntor. Com o disjuntor `OPEN` (`CallNotPermittedException`), devolve **`503`** rápido sem chamar `/sell` nem consumir assentos (**P7**).
 
-## Como executar
+4. **`POST /bonus` (`FidelityBonusGateway` + `BonusOutbox` · Crash):**
+   - A venda confirmada é gravada em `/sales` **antes** da chamada ao Fidelity (`#54`).
+   - `fidelityClient` (`JdkClientHttpRequestFactory`, timeouts `300 ms`/`400 ms`) tenta `POST /bonus`; em falha/crash ou `@CircuitBreaker(name = "fidelity")` aberto, `fallbackBonus` enfileira em `/data/bonus-outbox.jsonl` (`PENDING`, `#43`, `#46`, `#37/#39`) e a compra retorna **`201`** com `"bonus-deferred"` (**P5**).
+   - O worker `@Scheduled` do `BonusOutbox` checa `GET /health` do Fidelity (`#16 Heartbeat`) e, ao detectar recuperação, envia cada item pendente uma única vez com o `X-Correlation-Id` original, marca como `SENT` em disco atomicamente e fecha o disjuntor `fidelity` (**P5**, **P7**).
+
+## Resposta da compra (`POST /buyTicket`) e degradações
+
+A resposta mantém os 9 campos da Parte 1 e adiciona `degraded` (`boolean`) e `degradations` (`List<String>`):
+
+- `flight-price-cache` — preço de `(voo, dia)` obtido do cache dentro de `IMDTRAVEL_FLIGHT_CACHE_MAX_AGE_SEC`.
+- `exchange-rate-cache` — taxa de câmbio obtida do cache dentro de `IMDTRAVEL_EXCHANGE_CACHE_MAX_AGE_SEC`.
+- `bonus-deferred` — Fidelity indisponível; bônus persistido em `/data/bonus-outbox.jsonl`.
+- `sell-outcome-unknown` — `POST /sell` sofreu omissão/timeout após envio (resposta **HTTP `200`**).
+
+| Situação | HTTP | `degraded` | Grava em `/sales`? |
+|---|:---:|:---:|:---:|
+| Compra confirmada sem degradação | `201` | `false` | Sim |
+| Compra confirmada com cache e/ou bônus adiado | `201` | `true` | Sim |
+| `POST /sell` sem confirmação (Omissão) | `200` | `true` (`sell-outcome-unknown`) | Não |
+| Sem assento / voo inexistente | `409` / `404` | — | Não |
+| Falha antes de `/sell` ou disjuntor `sell` aberto | `503` | — | Não |
+
+## Parâmetros configuráveis (`docker-compose.yml`) e justificativas
+
+| Variável | Padrão | Justificativa |
+|---|---|---|
+| `IMDTRAVEL_FLIGHT_CONNECT_TIMEOUT_MS` / `READ_TIMEOUT_MS` | `300` / `800` | Rede Docker local; `GET /flight` normal leva `< 50 ms` e corta atrasos de *Tempo* (`>= 3 s`) (**P1**). |
+| `IMDTRAVEL_FLIGHT_CACHE_MAX_AGE_SEC` | `300` | Preço de `(voo, dia)` é determinístico; 5 min tolera janelas e reinícios com validade explícita (**P6**). |
+| `IMDTRAVEL_FLIGHT_CACHE_FILE` | `/data/flight-cache.json` | Cache persistido no volume `sales-data`, sobrevivendo ao `restart imdtravel` (`#39`). |
+| `IMDTRAVEL_FLIGHT_CB_*` (`WINDOW`/`MIN`/`RATE`/`WAIT`/`HALF`) | `6` / `3` / `50` / `5s` / `2` | Abre sob falha persistente de `/flight` e reavalia automaticamente após `5s` (**P7**). |
+| `IMDTRAVEL_EXCHANGE_CONNECT_TIMEOUT_MS` / `READ_TIMEOUT_MS` | `300` / `600` | Rede Docker local; falha rápido sob `docker pause` (**P1**). |
+| `IMDTRAVEL_EXCHANGE_MIN_RATE` / `MAX_RATE` | `5.00` / `6.00` | Faixa válida declarada no contrato do Exchange (**P2**, `#14`). |
+| `IMDTRAVEL_EXCHANGE_CACHE_MAX_AGE_SEC` | `120` | Taxa muda ±0,3% / 10 s; 2 min preserva precisão e expira explicitamente (**P6**). |
+| `IMDTRAVEL_EXCHANGE_CACHE_FILE` | `/data/exchange-cache.json` | Cache persistido em `/data` (`#39`). |
+| `IMDTRAVEL_EXCHANGE_CB_*` (`WINDOW`/`MIN`/`RATE`/`WAIT`/`HALF`) | `6` / `3` / `50` / `5s` / `2` | Quarentena automática para o Exchange corrompido (**P7**). |
+| `IMDTRAVEL_SELL_CONNECT_TIMEOUT_MS` / `READ_TIMEOUT_MS` | `300` / `1700` | Acima de `SELL_MAX_MS=900 ms` (`#19`), abaixo da omissão (`5 s`), mantendo soma total `< 5000 ms` (**P1**). |
+| `IMDTRAVEL_SELL_CB_*` (`WINDOW`/`MIN`/`RATE`/`WAIT`/`HALF`) | `6` / `2` / `60` / `5s` / `1` | Abre após 2 omissões protegendo estoque/threads e faz 1 única sonda em `HALF_OPEN` (**P3**, **P7**). |
+| `IMDTRAVEL_BONUS_CONNECT_TIMEOUT_MS` / `READ_TIMEOUT_MS` | `300` / `400` | Tentativa síncrona curta; se falhar, cai no `BonusOutbox` (**P1**, **P5**). |
+| `IMDTRAVEL_BONUS_OUTBOX_FILE` | `/data/bonus-outbox.jsonl` | Checkpoint persistente (`PENDING`/`SENT`) em volume independente (`#37`, `#39`). |
+| `IMDTRAVEL_BONUS_WORKER_INTERVAL_MS` | `1000` | Verifica `/health` (`#16`) e drena pendentes logo após a volta do Fidelity (**P5**). |
+| `IMDTRAVEL_BONUS_CB_*` (`WINDOW`/`MIN`/`RATE`/`WAIT`/`HALF`) | `6` / `2` / `60` / `5s` / `1` | Evita bater no Fidelity durante Crash e fecha automaticamente ao recuperar (**P7**). |
+
+## Tabela de Rastreabilidade (P1–P7)
+
+| Falha tolerada | Estratégia adotada (padrão do catálogo) | Onde está no código | Teste que demonstra |
+|---|---|---|---|
+| **P1** — Prazo total (`<= 5000 ms`, incl. dependência pausada) | Hanmer `#17` Acknowledgement, `#18` Watchdog, `#19` Limiar Realista; Nygard *Timeout* | `ClientsConfig.java` (timeouts nos 4 clients com soma `< 5000 ms`) | `FullSystemResilienceTest#p1_worstCaseAllFourEndpointsHangingMustStillFinishUnder5000ms`, `AirlinesSellGatewayIntegrationTest#p1_p3_p4_...`, `testes-parte2.sh` (seção 1 com `docker pause`) |
+| **P2** — Nenhum valor inválido (`rate` fora de `[5.0, 6.0]` ou não numérico) | Hanmer `#13` Barreira de Contenção, `#14` Verificação Completa de Parâmetros, `#41` Reinicialização de Dados | `ExchangeGateway.java` (`parseAndValidate`) | `ExchangeGatewayTest#p2_shouldRejectAllCorruptedExchangeRateVariants`, `ExchangeGatewayIntegrationTest`, `./cenario.sh resposta` |
+| **P3** — No máximo 1 assento por compra | Hanmer `#35` Limite de Tentativas (`0` retries em operação não idempotente) | `AirlinesSellGateway.java`, `ClientsConfig.java` (`JdkClientHttpRequestFactory` sem retry implícito de POST em EOF) | `AirlinesSellGatewayIntegrationTest#p1_p3_p4_...`, `AirlinesSellGatewayIntegrationTest#p3_airlinesSellClientMustNotSilentlyRetryPostOnCleanTcpEofAfterKeepAlive`, `./cenario.sh omissao` |
+| **P4** — Resposta honesta (`201` só confirmada; `200` sob incerteza; degradação declarada) | Hanmer `#56` Dado Marcado, `#17` Acknowledgement, `#30` Manipulador de Erros | `BuyTicketResponse.java`, `AirlinesSellGateway.java`, `IMDTravelService.java`, `IMDTravelController.java` | `IMDTravelControllerTest`, `AirlinesSellGatewayIntegrationTest#p1_p3_p4_...`, `AirlinesSellGatewayIntegrationTest#p4_conflict409ShouldPropagateAndNotOpenCircuitBreaker`, `testes-parte2.sh` (seção 3) |
+| **P5** — Fidelity não é essencial + bônus exatamente 1× | Hanmer `#43` Trabalho Adiável, `#46` Fila de Recursos, `#33` Roll-Forward, `#54` Terminar o que Já Começou, `#37/#39` Checkpoint em Volume, `#16` Heartbeat | `FidelityBonusGateway.java`, `BonusOutbox.java`, `IMDTravelService.java`, `ImdTravelApplication.java` | `FidelityBonusGatewayIntegrationTest#p5_p7_shouldCompletePurchasesDuringFidelityCrashOpenCircuitAndDeliverExactlyOnceEvenWithMidDrainCrash`, `FullSystemResilienceTest#concurrencyStorm_...`, `./cenario.sh crash`, `testes-parte2.sh` (seção 4) |
+| **P6** — Compra possível sob Tempo e Resposta com idade máxima declarada | Hanmer `#47` Controles Automáticos Expansivos (cache), `#33` Roll-Forward, `#39` Armazenamento Remoto, `#56` Dado Marcado | `AirlinesFlightGateway.java`, `ExchangeGateway.java` | `AirlinesFlightGatewayIntegrationTest#p6_p7_...`, `ExchangeGatewayTest#p6_...`, `FullSystemResilienceTest#combinedFaults_...`, `testes-parte2.sh` (seção 2) |
+| **P7** — Falha rápida e volta sozinha | Hanmer `#1` Unidades de Mitigação, `#10` Observador de Falhas, `#20` Métricas Existentes, `#27` Contador com Vazamento, `#28` Quarentena, `#44` Reavaliar Decisão, `#48` Controles Protetivos; Nygard *Circuit Breaker* | `AirlinesFlightGateway.java`, `ExchangeGateway.java`, `AirlinesSellGateway.java`, `FidelityBonusGateway.java`, `application.yaml` | `AirlinesFlightGatewayIntegrationTest`, `ExchangeGatewayIntegrationTest`, `AirlinesSellGatewayIntegrationTest#p7_...`, `FidelityBonusGatewayIntegrationTest#p5_p7_...`, `testes-parte2.sh` (seção 3) |
+
+## Como executar e testar
 
 Pré-requisitos: Docker com Compose v2, `bash`, `curl` e `jq`.
 
 ```bash
-# Subir todos os serviços (compila o IMDTravel e aguarda os 4 ficarem healthy)
+# Subir todos os serviços (dependências na tag parte2, falhas desligadas por padrão)
 docker compose up -d --build --wait
 
-# Conferir saúde
-curl -s http://localhost:8080/health
+# 1. Testes unitários, integração e estresse (P1..P7 sem Docker)
+cd IMDTravel && ./mvnw test && cd ..
 
-# Realizar uma compra
-curl -i -H 'Content-Type: application/json' \
-     -H 'X-Correlation-Id: teste-manual-1' \
-     -d '{"flight":"IMD100","day":"2026-12-01","user":"ana"}' \
-     http://localhost:8080/buyTicket
+# 2. Regressão funcional da Parte 1
+./testes.sh --reiniciar
 
-# Consultar vendas registradas
-curl -s http://localhost:8080/sales | jq '.'
+# 3. Cenários oficiais de injeção de falhas
+./cenario.sh normal
+./cenario.sh tempo
+./cenario.sh omissao
+./cenario.sh resposta
+./cenario.sh crash
+
+# 4. Suíte automatizada da Parte 2 (inclui docker pause para P1 e verificação de P2..P7)
+./testes-parte2.sh
 ```
-
-## Testes realizados
-
-As evidências completas (saídas de terminal, logs JSON correlacionados e snapshot de vendas) estão na pasta [`tests/`](tests/):
-
-1. **Testes unitários (`./mvnw test`):** validação do carregamento do contexto Spring, filtro de correlação (`CorrelationAndLoggingFilterTest`), persistência/leitura no `SalesFileRepositoryTest` e validações do `IMDTravelControllerTest`.
-2. **Testes funcionais (`./testes.sh --reiniciar`):**
-   - `GET /health` nos quatro serviços;
-   - Compra completa (`201`), verificação dos 9 campos, cálculo `valueBRL = valueUSD × rate`, bônus inteiro, decremento de estoque, registro em `/sales` e crédito no `Fidelity` com o mesmo `X-Correlation-Id`;
-   - Geração automática de `X-Correlation-Id` quando ausente;
-   - Determinismo de preço e estabilidade de taxa entre ticks;
-   - Validação de erros (`404` voo/dia inexistente, `400` campos ausentes/vazios ou JSON malformado) sem alterar estoque ou `/sales`;
-   - Esgotamento sob concorrência (25 compras simultâneas para 20 assentos → `20 × 201` e `5 × 409`, estoque final `0`).
-3. **Teste de falha sem tolerância (`./testes.sh --com-falhas`):**
-   - Com o container `fidelity` parado, a compra falha após o passo irreversível (`POST /sell`), retornando HTTP `500`, consumindo o assento no `AirlinesHub` e não registrando a venda em `/sales`, evidenciando a janela de inconsistência e a ausência de timeout na Parte 1.

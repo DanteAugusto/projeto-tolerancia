@@ -11,6 +11,7 @@ imdtravel:
   sales:
     file: ${IMDTRAVEL_SALES_FILE:/data/sales.jsonl}
   flight:
+    connect-timeout-ms: ${IMDTRAVEL_FLIGHT_CONNECT_TIMEOUT_MS:300}
     read-timeout-ms: ${IMDTRAVEL_FLIGHT_READ_TIMEOUT_MS:800}
     cache-max-age-sec: ${IMDTRAVEL_FLIGHT_CACHE_MAX_AGE_SEC:300}
     cache-file: ${IMDTRAVEL_FLIGHT_CACHE_FILE:/data/flight-cache.json}
@@ -21,6 +22,14 @@ imdtravel:
     max-rate: ${IMDTRAVEL_EXCHANGE_MAX_RATE:6.00}
     cache-max-age-sec: ${IMDTRAVEL_EXCHANGE_CACHE_MAX_AGE_SEC:120}
     cache-file: ${IMDTRAVEL_EXCHANGE_CACHE_FILE:/data/exchange-cache.json}
+  sell:
+    connect-timeout-ms: ${IMDTRAVEL_SELL_CONNECT_TIMEOUT_MS:300}
+    read-timeout-ms: ${IMDTRAVEL_SELL_READ_TIMEOUT_MS:1700}
+  bonus:
+    connect-timeout-ms: ${IMDTRAVEL_BONUS_CONNECT_TIMEOUT_MS:300}
+    read-timeout-ms: ${IMDTRAVEL_BONUS_READ_TIMEOUT_MS:400}
+    outbox-file: ${IMDTRAVEL_BONUS_OUTBOX_FILE:/data/bonus-outbox.jsonl}
+    worker-interval-ms: ${IMDTRAVEL_BONUS_WORKER_INTERVAL_MS:1000}
 
 services:
   airlines:
@@ -49,3 +58,20 @@ resilience4j:
         failure-rate-threshold: ${IMDTRAVEL_EXCHANGE_CB_FAILURE_RATE:50}
         wait-duration-in-open-state: ${IMDTRAVEL_EXCHANGE_CB_WAIT_OPEN:5s}
         permitted-number-of-calls-in-half-open-state: ${IMDTRAVEL_EXCHANGE_CB_HALF_OPEN_CALLS:2}
+      sell:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: ${IMDTRAVEL_SELL_CB_WINDOW_SIZE:6}
+        minimum-number-of-calls: ${IMDTRAVEL_SELL_CB_MIN_CALLS:2}
+        failure-rate-threshold: ${IMDTRAVEL_SELL_CB_FAILURE_RATE:60}
+        wait-duration-in-open-state: ${IMDTRAVEL_SELL_CB_WAIT_OPEN:5s}
+        permitted-number-of-calls-in-half-open-state: ${IMDTRAVEL_SELL_CB_HALF_OPEN_CALLS:1}
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException$Conflict
+          - org.springframework.web.client.HttpClientErrorException$NotFound
+      fidelity:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: ${IMDTRAVEL_BONUS_CB_WINDOW_SIZE:6}
+        minimum-number-of-calls: ${IMDTRAVEL_BONUS_CB_MIN_CALLS:2}
+        failure-rate-threshold: ${IMDTRAVEL_BONUS_CB_FAILURE_RATE:60}
+        wait-duration-in-open-state: ${IMDTRAVEL_BONUS_CB_WAIT_OPEN:5s}
+        permitted-number-of-calls-in-half-open-state: ${IMDTRAVEL_BONUS_CB_HALF_OPEN_CALLS:1}
