@@ -4,6 +4,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.tolerancia.IMDTravel.repository.SalesFileRepository;
 import com.tolerancia.IMDTravel.service.IMDTravelService;
@@ -13,6 +14,7 @@ import com.tolerancia.IMDTravel.dto.ErrorMessage;
 import com.tolerancia.IMDTravel.dto.SaleRecord;
 
 import java.util.List;
+import java.util.Map;
 @RestController
 public class IMDTravelController {
 
@@ -40,6 +42,12 @@ public class IMDTravelController {
     public ResponseEntity<ErrorMessage> handleNotFound() {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorMessage("not-found"));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorMessage> handleServiceUnavailable(ResponseStatusException ex) {
+        return ResponseEntity.status(ex.getStatusCode())
+                .body(new ErrorMessage("service-unavailable"));
     }
 
     @PostMapping("/buyTicket")

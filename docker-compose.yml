@@ -7,7 +7,7 @@ x-healthcheck: &healthcheck
 
 services:
   airlineshub:
-    image: gibeonufrn/imdtravel-airlineshub:${IMAGE_TAG:-baseline}
+    image: gibeonufrn/imdtravel-airlineshub:${IMAGE_TAG:-parte2}
     environment:
       PORT: 8080
       CATALOG_FLIGHTS: ${CATALOG_FLIGHTS:-IMD100,IMD200,IMD300}
@@ -18,10 +18,16 @@ services:
       CATALOG_SEATS: ${CATALOG_SEATS:-20}
       SELL_MIN_MS: ${SELL_MIN_MS:-300}
       SELL_MAX_MS: ${SELL_MAX_MS:-900}
+      # Injeção de falhas (docs/injecao-falhas-plano.md). Tipos fixos: /flight = Tempo,
+      # /sell = Omissão. _P = probabilidade por requisição; _TTL_SEC = duração da falha.
+      FAULT_FLIGHT_P: ${FAULT_FLIGHT_P:-0}
+      FAULT_FLIGHT_TTL_SEC: ${FAULT_FLIGHT_TTL_SEC:-0}
+      FAULT_SELL_P: ${FAULT_SELL_P:-0}
+      FAULT_SELL_TTL_SEC: ${FAULT_SELL_TTL_SEC:-0}
     healthcheck: *healthcheck
 
   exchange:
-    image: gibeonufrn/imdtravel-exchange:${IMAGE_TAG:-baseline}
+    image: gibeonufrn/imdtravel-exchange:${IMAGE_TAG:-parte2}
     environment:
       PORT: 8080
       EXCHANGE_INITIAL_RATE: ${EXCHANGE_INITIAL_RATE:-5.50}
@@ -29,12 +35,18 @@ services:
       EXCHANGE_MAX_STEP_PCT: ${EXCHANGE_MAX_STEP_PCT:-0.3}
       EXCHANGE_MIN: ${EXCHANGE_MIN:-5.00}
       EXCHANGE_MAX: ${EXCHANGE_MAX:-6.00}
+      # Injeção de falhas. Tipo fixo: /convert = Resposta.
+      FAULT_CONVERT_P: ${FAULT_CONVERT_P:-0}
+      FAULT_CONVERT_TTL_SEC: ${FAULT_CONVERT_TTL_SEC:-0}
     healthcheck: *healthcheck
 
   fidelity:
-    image: gibeonufrn/imdtravel-fidelity:${IMAGE_TAG:-baseline}
+    image: gibeonufrn/imdtravel-fidelity:${IMAGE_TAG:-parte2}
     environment:
       PORT: 8080
+      # Injeção de falhas. Tipo fixo: /bonus = Crash.
+      FAULT_BONUS_P: ${FAULT_BONUS_P:-0}
+      FAULT_BONUS_TTL_SEC: ${FAULT_BONUS_TTL_SEC:-0}
     healthcheck: *healthcheck
 
   imdtravel:
@@ -47,6 +59,25 @@ services:
       SERVICES_AIRLINES_URL: http://airlineshub:8080
       SERVICES_EXCHANGE_URL: http://exchange:8080
       SERVICES_FIDELITY_URL: http://fidelity:8080
+      IMDTRAVEL_FLIGHT_READ_TIMEOUT_MS: ${IMDTRAVEL_FLIGHT_READ_TIMEOUT_MS:-800}
+      IMDTRAVEL_FLIGHT_CACHE_MAX_AGE_SEC: ${IMDTRAVEL_FLIGHT_CACHE_MAX_AGE_SEC:-300}
+      IMDTRAVEL_FLIGHT_CACHE_FILE: ${IMDTRAVEL_FLIGHT_CACHE_FILE:-/data/flight-cache.json}
+      IMDTRAVEL_FLIGHT_CB_WINDOW_SIZE: ${IMDTRAVEL_FLIGHT_CB_WINDOW_SIZE:-6}
+      IMDTRAVEL_FLIGHT_CB_MIN_CALLS: ${IMDTRAVEL_FLIGHT_CB_MIN_CALLS:-3}
+      IMDTRAVEL_FLIGHT_CB_FAILURE_RATE: ${IMDTRAVEL_FLIGHT_CB_FAILURE_RATE:-50}
+      IMDTRAVEL_FLIGHT_CB_WAIT_OPEN: ${IMDTRAVEL_FLIGHT_CB_WAIT_OPEN:-5s}
+      IMDTRAVEL_FLIGHT_CB_HALF_OPEN_CALLS: ${IMDTRAVEL_FLIGHT_CB_HALF_OPEN_CALLS:-2}
+      IMDTRAVEL_EXCHANGE_CONNECT_TIMEOUT_MS: ${IMDTRAVEL_EXCHANGE_CONNECT_TIMEOUT_MS:-300}
+      IMDTRAVEL_EXCHANGE_READ_TIMEOUT_MS: ${IMDTRAVEL_EXCHANGE_READ_TIMEOUT_MS:-600}
+      IMDTRAVEL_EXCHANGE_MIN_RATE: ${IMDTRAVEL_EXCHANGE_MIN_RATE:-5.00}
+      IMDTRAVEL_EXCHANGE_MAX_RATE: ${IMDTRAVEL_EXCHANGE_MAX_RATE:-6.00}
+      IMDTRAVEL_EXCHANGE_CACHE_MAX_AGE_SEC: ${IMDTRAVEL_EXCHANGE_CACHE_MAX_AGE_SEC:-120}
+      IMDTRAVEL_EXCHANGE_CACHE_FILE: ${IMDTRAVEL_EXCHANGE_CACHE_FILE:-/data/exchange-cache.json}
+      IMDTRAVEL_EXCHANGE_CB_WINDOW_SIZE: ${IMDTRAVEL_EXCHANGE_CB_WINDOW_SIZE:-6}
+      IMDTRAVEL_EXCHANGE_CB_MIN_CALLS: ${IMDTRAVEL_EXCHANGE_CB_MIN_CALLS:-3}
+      IMDTRAVEL_EXCHANGE_CB_FAILURE_RATE: ${IMDTRAVEL_EXCHANGE_CB_FAILURE_RATE:-50}
+      IMDTRAVEL_EXCHANGE_CB_WAIT_OPEN: ${IMDTRAVEL_EXCHANGE_CB_WAIT_OPEN:-5s}
+      IMDTRAVEL_EXCHANGE_CB_HALF_OPEN_CALLS: ${IMDTRAVEL_EXCHANGE_CB_HALF_OPEN_CALLS:-2}
     ports:
       - "${IMDTRAVEL_HOST_PORT:-8080}:8080"
     volumes:
