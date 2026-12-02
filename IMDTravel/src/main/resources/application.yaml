@@ -11,6 +11,7 @@ imdtravel:
   sales:
     file: ${IMDTRAVEL_SALES_FILE:/data/sales.jsonl}
   flight:
+    connect-timeout-ms: ${IMDTRAVEL_FLIGHT_CONNECT_TIMEOUT_MS:300}
     read-timeout-ms: ${IMDTRAVEL_FLIGHT_READ_TIMEOUT_MS:800}
     cache-max-age-sec: ${IMDTRAVEL_FLIGHT_CACHE_MAX_AGE_SEC:300}
     cache-file: ${IMDTRAVEL_FLIGHT_CACHE_FILE:/data/flight-cache.json}
