@@ -55,7 +55,7 @@ public class AirlinesSellGateway {
         return SellResult.confirmed(dto.transactionId());
     }
 
-    SellResult fallbackSell(String flight, LocalDate day, Throwable t) {
+    public SellResult fallbackSell(String flight, LocalDate day, Throwable t) {
         if (t instanceof HttpClientErrorException clientError) {
             throw clientError;
         }
