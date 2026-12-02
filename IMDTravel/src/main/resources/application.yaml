@@ -25,6 +25,11 @@ imdtravel:
   sell:
     connect-timeout-ms: ${IMDTRAVEL_SELL_CONNECT_TIMEOUT_MS:300}
     read-timeout-ms: ${IMDTRAVEL_SELL_READ_TIMEOUT_MS:1700}
+  bonus:
+    connect-timeout-ms: ${IMDTRAVEL_BONUS_CONNECT_TIMEOUT_MS:300}
+    read-timeout-ms: ${IMDTRAVEL_BONUS_READ_TIMEOUT_MS:400}
+    outbox-file: ${IMDTRAVEL_BONUS_OUTBOX_FILE:/data/bonus-outbox.jsonl}
+    worker-interval-ms: ${IMDTRAVEL_BONUS_WORKER_INTERVAL_MS:1000}
 
 services:
   airlines:
@@ -63,3 +68,10 @@ resilience4j:
         ignore-exceptions:
           - org.springframework.web.client.HttpClientErrorException$Conflict
           - org.springframework.web.client.HttpClientErrorException$NotFound
+      fidelity:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: ${IMDTRAVEL_BONUS_CB_WINDOW_SIZE:6}
+        minimum-number-of-calls: ${IMDTRAVEL_BONUS_CB_MIN_CALLS:2}
+        failure-rate-threshold: ${IMDTRAVEL_BONUS_CB_FAILURE_RATE:60}
+        wait-duration-in-open-state: ${IMDTRAVEL_BONUS_CB_WAIT_OPEN:5s}
+        permitted-number-of-calls-in-half-open-state: ${IMDTRAVEL_BONUS_CB_HALF_OPEN_CALLS:1}

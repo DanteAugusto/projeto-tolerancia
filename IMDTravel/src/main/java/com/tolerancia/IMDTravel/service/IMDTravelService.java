@@ -1,12 +1,12 @@
 package com.tolerancia.IMDTravel.service;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 
 import com.tolerancia.IMDTravel.repository.SalesFileRepository;
 import com.tolerancia.IMDTravel.client.AirlinesFlightGateway;
 import com.tolerancia.IMDTravel.client.AirlinesSellGateway;
 import com.tolerancia.IMDTravel.client.ExchangeGateway;
+import com.tolerancia.IMDTravel.client.FidelityBonusGateway;
 import com.tolerancia.IMDTravel.dto.BuyTicketResponse;
 import com.tolerancia.IMDTravel.dto.ExchangeDto;
 import com.tolerancia.IMDTravel.dto.SaleRecord;
@@ -17,29 +17,29 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class IMDTravelService {
 
     public static final String DEGRADATION_SELL_OUTCOME_UNKNOWN = "sell-outcome-unknown";
+    public static final String DEGRADATION_BONUS_DEFERRED = "bonus-deferred";
 
     private final AirlinesFlightGateway airlinesFlightGateway;
     private final AirlinesSellGateway airlinesSellGateway;
     private final ExchangeGateway exchangeGateway;
-    private final RestClient fidelityClient;
+    private final FidelityBonusGateway fidelityBonusGateway;
     private final SalesFileRepository salesRepository;
 
     public IMDTravelService(
-            RestClient fidelityClient,
             AirlinesFlightGateway airlinesFlightGateway,
             AirlinesSellGateway airlinesSellGateway,
             ExchangeGateway exchangeGateway,
+            FidelityBonusGateway fidelityBonusGateway,
             SalesFileRepository salesRepository) {
-        this.fidelityClient = fidelityClient;
         this.airlinesFlightGateway = airlinesFlightGateway;
         this.airlinesSellGateway = airlinesSellGateway;
         this.exchangeGateway = exchangeGateway;
+        this.fidelityBonusGateway = fidelityBonusGateway;
         this.salesRepository = salesRepository;
     }
 
@@ -84,13 +84,7 @@ public class IMDTravelService {
             );
         }
 
-        // 4. Crédito de bônus
-        fidelityClient.post()
-                .uri("/bonus")
-                .body(Map.of("user", user, "bonus", bonusPoints))
-                .retrieve()
-                .toBodilessEntity();
-
+        // Registra a venda confirmada antes do passo nao-essencial (Fidelity)
         salesRepository.append(new SaleRecord(
                 correlationId,
                 sell.transactionId(),
@@ -101,6 +95,12 @@ public class IMDTravelService {
                 valueBRL,
                 Instant.now()
         ));
+
+        // 4. Crédito de bônus (não essencial: sob falha/crash adia para BonusOutbox persistente)
+        boolean bonusDeferred = fidelityBonusGateway.creditBonus(correlationId, user, bonusPoints);
+        if (bonusDeferred) {
+            degradations.add(DEGRADATION_BONUS_DEFERRED);
+        }
 
         return new BuyTicketResponse(
                 sell.transactionId(),

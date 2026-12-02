@@ -19,7 +19,8 @@ public class ClientsConfig {
     private ClientHttpRequestInterceptor correlationInterceptor() {
         return (request, body, execution) -> {
             String cid = MDC.get("cid");
-            if (cid != null && !cid.isBlank()) {
+            if (cid != null && !cid.isBlank()
+                    && !request.getHeaders().containsHeader(CorrelationAndLoggingFilter.HEADER)) {
                 request.getHeaders().set(CorrelationAndLoggingFilter.HEADER, cid);
             }
             return execution.execute(request, body);
@@ -84,7 +85,22 @@ public class ClientsConfig {
     }
 
     @Bean
-    RestClient fidelityClient(@Value("${services.fidelity.url:http://fidelity:8080}") String url) {
-        return RestClient.builder().baseUrl(url).requestInterceptor(correlationInterceptor()).build();
+    RestClient fidelityClient(
+            @Value("${services.fidelity.url:http://fidelity:8080}") String url,
+            @Value("${imdtravel.bonus.connect-timeout-ms:300}") long connectTimeoutMs,
+            @Value("${imdtravel.bonus.read-timeout-ms:400}") long readTimeoutMs) {
+
+        HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofMillis(connectTimeoutMs))
+                .build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
+        factory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
+
+        return RestClient.builder()
+                .baseUrl(url)
+                .requestFactory(factory)
+                .requestInterceptor(correlationInterceptor())
+                .build();
     }
 }
