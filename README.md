@@ -78,7 +78,7 @@ A resposta mantém os 9 campos da Parte 1 e adiciona `degraded` (`boolean`) e `d
 
 | Variável | Padrão | Justificativa |
 |---|---|---|
-| `IMDTRAVEL_FLIGHT_READ_TIMEOUT_MS` | `800` | `GET /flight` normal leva `< 50 ms`; corta atrasos de *Tempo* (`>= 3 s`) (**P1**). |
+| `IMDTRAVEL_FLIGHT_CONNECT_TIMEOUT_MS` / `READ_TIMEOUT_MS` | `300` / `800` | Rede Docker local; `GET /flight` normal leva `< 50 ms` e corta atrasos de *Tempo* (`>= 3 s`) (**P1**). |
 | `IMDTRAVEL_FLIGHT_CACHE_MAX_AGE_SEC` | `300` | Preço de `(voo, dia)` é determinístico; 5 min tolera janelas e reinícios com validade explícita (**P6**). |
 | `IMDTRAVEL_FLIGHT_CACHE_FILE` | `/data/flight-cache.json` | Cache persistido no volume `sales-data`, sobrevivendo ao `restart imdtravel` (`#39`). |
 | `IMDTRAVEL_FLIGHT_CB_*` (`WINDOW`/`MIN`/`RATE`/`WAIT`/`HALF`) | `6` / `3` / `50` / `5s` / `2` | Abre sob falha persistente de `/flight` e reavalia automaticamente após `5s` (**P7**). |
