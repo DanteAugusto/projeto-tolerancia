@@ -13,7 +13,7 @@ public record BuyTicketResponse(
         BigDecimal valueUSD,
         BigDecimal valueBRL,
         BigDecimal rate,
-        Instant asOf,
+        Instant rateAsOf,
         int bonus,
         boolean degraded,
         List<String> degradations
