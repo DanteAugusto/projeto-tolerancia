@@ -70,7 +70,7 @@ public class AirlinesFlightGateway {
         return new FlightPriceResult(dto.priceUSD(), false);
     }
 
-    private FlightPriceResult fallbackPrice(String flight, LocalDate day, Throwable t) {
+    public FlightPriceResult fallbackPrice(String flight, LocalDate day, Throwable t) {
         if (t instanceof HttpClientErrorException.NotFound notFound) {
             throw notFound;
         }
