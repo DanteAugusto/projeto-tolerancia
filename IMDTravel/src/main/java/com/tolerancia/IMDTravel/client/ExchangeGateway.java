@@ -123,7 +123,7 @@ public class ExchangeGateway {
         return new ExchangeDto(rate, asOf);
     }
 
-    ExchangeRateResult fallbackRate(Throwable t) {
+    public ExchangeRateResult fallbackRate(Throwable t) {
         CachedRate cached = cachedRate.get();
         if (cached != null) {
             Duration age = Duration.between(cached.cachedAt(), clock.instant());
