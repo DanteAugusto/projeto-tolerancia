@@ -39,7 +39,7 @@ public class FidelityBonusGateway {
         return false;
     }
 
-    boolean fallbackBonus(String correlationId, String user, int bonusPoints, Throwable t) {
+    public boolean fallbackBonus(String correlationId, String user, int bonusPoints, Throwable t) {
         log.warn("fidelity.degraded.outbox user={} bonus={} motivo={}",
                 user, bonusPoints, t.getClass().getSimpleName());
         bonusOutbox.enqueue(correlationId, user, bonusPoints);
