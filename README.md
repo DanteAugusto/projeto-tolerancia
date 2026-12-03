@@ -11,7 +11,7 @@ Falhas (DIMAp/UFRN).
 
 ## Equipe
 
-- **Paulo Vitor Lima Borge**
+- **Paulo Vitor Lima Borges**
 - **Jamilly Emilly da Silva Campelo**
 - **Dante Augusto Bezerra Pinto**
 

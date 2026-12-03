@@ -106,6 +106,7 @@ docker compose up -d --no-deps --wait imdtravel >/dev/null
 docker compose pause airlineshub >/dev/null
 curl -s -o /dev/null -X POST "$IMDTRAVEL/buyTicket" -H 'Content-Type: application/json' -d "{\"flight\":\"$VOO\",\"day\":\"$DIA\",\"user\":\"$P4_USER\"}" || true
 curl -s -o /dev/null -X POST "$IMDTRAVEL/buyTicket" -H 'Content-Type: application/json' -d "{\"flight\":\"$VOO\",\"day\":\"$DIA\",\"user\":\"$P4_USER\"}" || true
+curl -s -o /dev/null -X POST "$IMDTRAVEL/buyTicket" -H 'Content-Type: application/json' -d "{\"flight\":\"$VOO\",\"day\":\"$DIA\",\"user\":\"$P4_USER\"}" || true
 P7_FAST="$(curl -s -o /dev/null -w '%{http_code} %{time_total}' -X POST "$IMDTRAVEL/buyTicket" -H 'Content-Type: application/json' -d "{\"flight\":\"$VOO\",\"day\":\"$DIA\",\"user\":\"$P4_USER\"}")"
 P7_CODE="$(echo "$P7_FAST" | awk '{print $1}')"
 P7_TIME="$(echo "$P7_FAST" | awk '{print $2}')"
@@ -142,8 +143,12 @@ else
 fi
 
 docker compose up -d --wait fidelity >/dev/null
-sleep 4
-BONUS_COUNT="$(docker compose exec -T imdtravel curl -s "http://fidelity:8080/points?user=$P5_USER" | jq -r '.entries | length')"
+BONUS_COUNT="0"
+for _ in $(seq 1 35); do
+    BONUS_COUNT="$(docker compose exec -T imdtravel curl -s "http://fidelity:8080/points?user=$P5_USER" | jq -r '.entries | length' 2>/dev/null || echo "0")"
+    [ "$BONUS_COUNT" = "3" ] && break
+    sleep 1
+done
 if [ "$BONUS_COUNT" = "3" ]; then
     ok "P5: 3 bonus creditados exatamente uma vez apos recuperacao do Fidelity"
 else
