@@ -1,0 +1,35 @@
+
+== Cenário: normal
+   5 compras de IMD200 em 2026-12-05 para o usuário cen1796259525, uma a cada 1 s
+
+== Preparando: recriando AirlinesHub, Exchange e Fidelity
+   pronto: estoque reiniciado, IMDTravel reiniciado
+
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    1.269839s valueBRL=2574.78  rate=5.4841
+   2    +1     201    0.372711s valueBRL=2574.78  rate=5.4841
+   3    +2     201    0.366219s valueBRL=2574.78  rate=5.4841
+   4    +3     201    0.884288s valueBRL=2574.78  rate=5.4841
+   5    +4     201    0.925375s valueBRL=2574.78  rate=5.4841
+
+== Balanço
+   compras respondidas com 201                  5 de 5
+   compras respondidas com 500                  0
+   assentos consumidos no AirlinesHub           5  (estoque 20 → 15)
+   vendas registradas no IMDTravel (/sales)     5
+   bônus creditados no Fidelity                 5
+
+   ✓ estoque, vendas e bônus batem
+
+== Caminho da compra cen1796259525-1 pelos logs (X-Correlation-Id)
+   00:59:07.932  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   00:59:08.083  airlineshub  resposta.enviada  ms=155  /flight?flight=IMD200&day=2026-12-05  status=200
+   00:59:08.152  exchange  requisicao.recebida  /convert
+   00:59:08.218  exchange  resposta.enviada  ms=68  /convert  status=200
+   00:59:08.247  airlineshub  requisicao.recebida  /sell
+   00:59:08.643  airlineshub  resposta.enviada  ms=396  /sell  status=201
+   00:59:08.665  fidelity  requisicao.recebida  /bonus
+   00:59:08.848  fidelity  resposta.enviada  ms=187  /bonus  status=201
+   00:59:08.872  imdtravel  POST /buyTicket -> 201  ms=1264
+

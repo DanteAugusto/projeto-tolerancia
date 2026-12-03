@@ -1,0 +1,17 @@
+Coleta de evidencias - 2026-12-03T00:58:00Z
+BASELINE commit: 3b9830c
+HEAD commit:     29ed779 (main)
+
+baseline/01-normal.txt: exit=0
+baseline/02-tempo.txt: exit=0
+baseline/03-resposta.txt: exit=0
+baseline/04-omissao.txt: exit=0
+baseline/05-crash.txt: exit=0
+fault-tolerant/00-testes-parte1.txt: exit=0
+fault-tolerant/01-normal.txt: exit=0
+fault-tolerant/02-tempo.txt: exit=0
+fault-tolerant/03-resposta.txt: exit=0
+fault-tolerant/04-omissao.txt: exit=0
+fault-tolerant/05-crash.txt: exit=0
+fault-tolerant/05-crash-pos-recuperacao: {"user":"cen1796260012","totalPoints":2345,"entriesCount":5}
+fault-tolerant/06-testes-parte2.txt: exit=0

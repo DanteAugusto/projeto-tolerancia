@@ -1,0 +1,45 @@
+
+== Cenário: omissao
+   falha no endpoint de SELL, serviço airlineshub: FAULT_SELL_P=1 FAULT_SELL_TTL_SEC=5
+   5 compras de IMD200 em 2026-12-05 para o usuário cen1796259962, uma a cada 1 s
+
+== Preparando: recriando AirlinesHub, Exchange e Fidelity (falha ligada em airlineshub)
+   pronto: estoque reiniciado, falha ligada em airlineshub, IMDTravel reiniciado
+
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     200    1.905438s {"transactionId":null,"flight":"IMD200","day":"2026-12-05","user":"cen1796259962","valueUS
+   2    +1     200    1.722222s {"transactionId":null,"flight":"IMD200","day":"2026-12-05","user":"cen1796259962","valueUS
+   3    +2     200    1.719216s {"transactionId":null,"flight":"IMD200","day":"2026-12-05","user":"cen1796259962","valueUS
+   4    +3     503    0.018902s {"error":"service-unavailable"}
+   5    +4     503    0.012032s {"error":"service-unavailable"}
+
+== Balanço
+   compras respondidas com 201                  0 de 5
+   compras respondidas com 500                  0
+   outras respostas                             5
+   assentos consumidos no AirlinesHub           3  (estoque 20 → 17)
+   vendas registradas no IMDTravel (/sales)     0
+   bônus creditados no Fidelity                 0
+
+   ⚠ 3 assento(s) vendido(s) pelo AirlinesHub sem venda registrada no IMDTravel
+   ⚠ 3 assento(s) vendido(s) sem bônus creditado
+
+== Caminho da compra cen1796259962-1 pelos logs (X-Correlation-Id)
+   01:06:28.801  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   01:06:28.836  airlineshub  resposta.enviada  ms=35  /flight?flight=IMD200&day=2026-12-05  status=200
+   01:06:28.861  exchange  requisicao.recebida  /convert
+   01:06:28.896  exchange  resposta.enviada  ms=36  /convert  status=200
+   01:06:28.961  airlineshub  falha.disparada  tipo=omissao
+   01:06:28.961  airlineshub  requisicao.recebida  /sell
+   01:06:29.547  airlineshub  falha.aplicada  ms=4415  statusOmitido=201  tipo=omissao
+   01:06:30.637  imdtravel  sell.outcome.unknown par=IMD200 2026-12-05 motivo=ResourceAccessException  ms=0
+   01:06:30.642  imdtravel  POST /buyTicket -> 200  ms=1902
+
+== Eventos da falha em airlineshub (todas as compras)
+   01:06:28.961  cen1796259962-1  falha.disparada  fimJanela=01:06:33.961
+   01:06:29.547  cen1796259962-1  falha.aplicada  ms=4415  disparou=true  fimJanela=01:06:33.961
+   01:06:30.478  cen1796259962-2  falha.aplicada  ms=3483  disparou=false  fimJanela=01:06:33.961
+   01:06:31.410  cen1796259962-3  falha.aplicada  ms=2551  disparou=false  fimJanela=01:06:33.961
+
+   falha desligada: airlineshub recriado com os valores padrão (e IMDTravel reiniciado)

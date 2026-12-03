@@ -1,0 +1,112 @@
+
+== Cenário: crash
+   falha no endpoint de BONUS, serviço fidelity: FAULT_BONUS_P=1 FAULT_BONUS_TTL_SEC=10
+   5 compras de IMD200 em 2026-12-05 para o usuário cen1796260012, uma a cada 1 s
+
+== Preparando: recriando AirlinesHub, Exchange e Fidelity (falha ligada em fidelity)
+   pronto: estoque reiniciado, falha ligada em fidelity, IMDTravel reiniciado
+
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    0.693027s valueBRL=2576.33  rate=5.4874
+   2    +1     201    0.907368s valueBRL=2576.33  rate=5.4874
+   3    +2     201    0.551991s valueBRL=2571.5  rate=5.4771
+   4    +3     201    0.480306s valueBRL=2571.5  rate=5.4771
+   5    +4     201    0.870102s valueBRL=2571.5  rate=5.4771
+
+== Balanço
+   esperando o Fidelity voltar para contar os bônus...
+   o Fidelity não voltou em 41 s
+   compras respondidas com 201                  5 de 5
+   compras respondidas com 500                  0
+   assentos consumidos no AirlinesHub           5  (estoque 20 → 15)
+   vendas registradas no IMDTravel (/sales)     5
+   bônus creditados no Fidelity                 ?
+
+   ✓ estoque, vendas e bônus batem
+
+== Caminho da compra cen1796260012-1 pelos logs (X-Correlation-Id)
+   01:07:19.426  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   01:07:19.477  airlineshub  resposta.enviada  ms=51  /flight?flight=IMD200&day=2026-12-05  status=200
+   01:07:19.507  exchange  requisicao.recebida  /convert
+   01:07:19.554  exchange  resposta.enviada  ms=48  /convert  status=200
+   01:07:19.629  airlineshub  requisicao.recebida  /sell
+   01:07:19.983  airlineshub  resposta.enviada  ms=353  /sell  status=201
+   01:07:20.010  fidelity  requisicao.recebida  /bonus
+   01:07:20.011  fidelity  falha.disparada  tipo=crash
+   01:07:20.012  fidelity  falha.aplicada  ms=0  tipo=crash
+   01:07:20.013  fidelity  resposta.omitida  ms=3  /bonus  statusOmitido=200
+   01:07:20.022  imdtravel  fidelity.degraded.outbox user=cen1796260012 bonus=469 motivo=ResourceAccessException  ms=0
+   01:07:20.026  imdtravel  bonus.outbox.enqueued user=cen1796260012 bonus=469 pending=1  ms=0
+   01:07:20.036  imdtravel  POST /buyTicket -> 201  ms=691
+   01:07:30.444  fidelity  falha.aplicada  ms=0  tipo=crash
+   01:07:30.444  fidelity  falha.disparada  tipo=crash
+   01:07:30.444  fidelity  falha.janela.fechada  tipo=crash
+   01:07:30.444  fidelity  requisicao.recebida  /bonus
+   01:07:30.445  fidelity  resposta.omitida  ms=0  /bonus  statusOmitido=200
+   01:07:30.446  imdtravel  bonus.outbox.retry_later user=cen1796260012 motivo=ResourceAccessException  ms=0
+   01:07:40.482  fidelity  requisicao.recebida  /bonus
+   01:07:40.483  fidelity  falha.aplicada  ms=0  tipo=crash
+   01:07:40.483  fidelity  falha.disparada  tipo=crash
+   01:07:40.483  fidelity  falha.janela.fechada  tipo=crash
+   01:07:40.483  fidelity  resposta.omitida  ms=0  /bonus  statusOmitido=200
+   01:07:40.485  imdtravel  bonus.outbox.retry_later user=cen1796260012 motivo=ResourceAccessException  ms=0
+   01:07:51.158  fidelity  falha.aplicada  ms=0  tipo=crash
+   01:07:51.158  fidelity  falha.disparada  tipo=crash
+   01:07:51.158  fidelity  falha.janela.fechada  tipo=crash
+   01:07:51.158  fidelity  requisicao.recebida  /bonus
+   01:07:51.158  fidelity  resposta.omitida  ms=0  /bonus  statusOmitido=200
+   01:07:51.160  imdtravel  bonus.outbox.retry_later user=cen1796260012 motivo=ResourceAccessException  ms=0
+   01:08:01.195  fidelity  requisicao.recebida  /bonus
+   01:08:01.196  fidelity  falha.aplicada  ms=0  tipo=crash
+   01:08:01.196  fidelity  falha.disparada  tipo=crash
+   01:08:01.196  fidelity  falha.janela.fechada  tipo=crash
+   01:08:01.197  fidelity  resposta.omitida  ms=1  /bonus  statusOmitido=200
+   01:08:01.198  imdtravel  bonus.outbox.retry_later user=cen1796260012 motivo=ResourceAccessException  ms=0
+   01:08:11.234  fidelity  falha.janela.fechada  tipo=crash
+   01:08:11.234  fidelity  requisicao.recebida  /bonus
+   01:08:11.235  fidelity  falha.disparada  tipo=crash
+   01:08:11.236  fidelity  falha.aplicada  ms=0  tipo=crash
+   01:08:11.236  fidelity  resposta.omitida  ms=1  /bonus  statusOmitido=200
+   01:08:11.237  imdtravel  bonus.outbox.retry_later user=cen1796260012 motivo=ResourceAccessException  ms=0
+
+== Eventos da falha em fidelity (todas as compras)
+   01:07:20.011  cen1796260012-1  falha.disparada  fimJanela=01:07:30.011
+   01:07:20.012  cen1796260012-1  falha.aplicada  ms=0  disparou=true  fimJanela=01:07:30.011
+   01:07:20.013  cen1796260012-1  resposta.omitida  ms=3
+   01:07:20.019  -  falha.crash.inicio  fimJanela=01:07:30.011
+   01:07:30.016  -  falha.crash.fim  ms=10004
+   01:07:30.444  cen1796260012-1  falha.aplicada  ms=0  disparou=true  fimJanela=01:07:40.444
+   01:07:30.444  cen1796260012-1  falha.disparada  fimJanela=01:07:40.444
+   01:07:30.444  cen1796260012-1  falha.janela.fechada  fimJanela=01:07:30.011
+   01:07:30.445  cen1796260012-1  resposta.omitida  ms=0
+   01:07:30.446  -  falha.crash.inicio  fimJanela=01:07:40.444
+   01:07:40.446  -  falha.crash.fim  ms=10001
+   01:07:40.483  cen1796260012-1  falha.aplicada  ms=0  disparou=true  fimJanela=01:07:50.483
+   01:07:40.483  cen1796260012-1  falha.disparada  fimJanela=01:07:50.483
+   01:07:40.483  cen1796260012-1  falha.janela.fechada  fimJanela=01:07:40.444
+   01:07:40.483  cen1796260012-1  resposta.omitida  ms=0
+   01:07:40.485  -  falha.crash.inicio  fimJanela=01:07:50.483
+   01:07:51.122  -  falha.crash.fim  ms=10639
+   01:07:51.158  cen1796260012-1  falha.aplicada  ms=0  disparou=true  fimJanela=01:08:01.158
+   01:07:51.158  cen1796260012-1  falha.disparada  fimJanela=01:08:01.158
+   01:07:51.158  cen1796260012-1  falha.janela.fechada  fimJanela=01:07:50.483
+   01:07:51.158  cen1796260012-1  resposta.omitida  ms=0
+   01:07:51.160  -  falha.crash.inicio  fimJanela=01:08:01.158
+   01:08:01.160  -  falha.crash.fim  ms=10002
+   01:08:01.196  cen1796260012-1  falha.aplicada  ms=0  disparou=true  fimJanela=01:08:11.196
+   01:08:01.196  cen1796260012-1  falha.disparada  fimJanela=01:08:11.196
+   01:08:01.196  cen1796260012-1  falha.janela.fechada  fimJanela=01:08:01.158
+   01:08:01.197  cen1796260012-1  resposta.omitida  ms=1
+   01:08:01.198  -  falha.crash.inicio  fimJanela=01:08:11.196
+   01:08:11.200  -  falha.crash.fim  ms=10004
+   01:08:11.234  cen1796260012-1  falha.janela.fechada  fimJanela=01:08:11.196
+   01:08:11.235  cen1796260012-1  falha.disparada  fimJanela=01:08:21.234
+   01:08:11.236  cen1796260012-1  falha.aplicada  ms=0  disparou=true  fimJanela=01:08:21.234
+   01:08:11.236  cen1796260012-1  resposta.omitida  ms=1
+   01:08:11.237  -  falha.crash.inicio  fimJanela=01:08:21.234
+
+   falha desligada: fidelity recriado com os valores padrão (e IMDTravel reiniciado)
+
+== Pos-recuperacao do Fidelity (5s apos desligar falha) ==
+   usuario=cen1796260012  fidelity_points={"user":"cen1796260012","totalPoints":2345,"entriesCount":5}

@@ -1,0 +1,181 @@
+
+== 0. Subindo ambiente limpo (Parte 2 sem falhas) e aquecendo caches
+#1 [internal] load local bake definitions
+#1 reading from stdin 673B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 377B 0.1s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-21-alpine
+#3 DONE -11.8s
+
+#4 [internal] load metadata for docker.io/library/eclipse-temurin:21-jre-alpine
+#4 DONE -11.8s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 15.8s
+#5 transferring context: 2B 15.8s done
+#5 DONE 15.8s
+
+#6 [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-21-alpine@sha256:308cba8b638ed7e4658cea3f8399066219466211c805f6d5728c3c9c7614661b
+#6 resolve docker.io/library/maven:3.9-eclipse-temurin-21-alpine@sha256:308cba8b638ed7e4658cea3f8399066219466211c805f6d5728c3c9c7614661b 0.1s done
+#6 DONE 0.1s
+
+#7 [internal] load build context
+#7 ...
+
+#8 [stage-1 1/4] FROM docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+#8 resolve docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 0.1s done
+#8 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 4.12kB 2.2s done
+#7 DONE 2.2s
+
+#9 [build 2/6] WORKDIR /app
+#9 CACHED
+
+#10 [stage-1 2/4] WORKDIR /app
+#10 CACHED
+
+#11 [build 3/6] COPY pom.xml .
+#11 CACHED
+
+#12 [build 4/6] RUN mvn dependency:go-offline -B
+#12 CACHED
+
+#13 [build 6/6] RUN mvn clean package -DskipTests -B
+#13 CACHED
+
+#14 [build 5/6] COPY src ./src
+#14 CACHED
+
+#15 [stage-1 3/4] COPY --from=build /app/target/*.jar app.jar
+#15 CACHED
+
+#16 [stage-1 4/4] RUN apk add --no-cache curl coreutils
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:0e4826b9ae8d05eaf827b5492fae51a6a84a4bd0f8bdd681e5d099780e601b84 done
+#17 exporting config sha256:2dd61531ca87257af7b6dcffedb62083c95dcc9041f5cb4089d2137ddcecdc41 done
+#17 exporting attestation manifest sha256:ebb010811fff01dfeb1ed67f2498a503bea728d643684c405e6033f367ee7317
+#17 exporting attestation manifest sha256:ebb010811fff01dfeb1ed67f2498a503bea728d643684c405e6033f367ee7317 0.0s done
+#17 exporting manifest list sha256:dfb8849dbb08f6c28849fb53eff84e232c71296f3311a7a2d629c9d7a9f75476 0.0s done
+#17 naming to docker.io/library/projeto-tolerancia-imdtravel:latest done
+#17 unpacking to docker.io/library/projeto-tolerancia-imdtravel:latest 0.0s done
+#17 DONE 0.1s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ projeto-tolerancia-imdtravel  Built
+ Container projeto-tolerancia-fidelity-1  Running
+ Container projeto-tolerancia-airlineshub-1  Running
+ Container projeto-tolerancia-exchange-1  Running
+ Container projeto-tolerancia-imdtravel-1  Recreate
+ Container projeto-tolerancia-imdtravel-1  Recreated
+ Container projeto-tolerancia-exchange-1  Waiting
+ Container projeto-tolerancia-fidelity-1  Waiting
+ Container projeto-tolerancia-airlineshub-1  Waiting
+ Container projeto-tolerancia-exchange-1  Healthy
+ Container projeto-tolerancia-fidelity-1  Healthy
+ Container projeto-tolerancia-airlineshub-1  Healthy
+ Container projeto-tolerancia-imdtravel-1  Starting
+ Container projeto-tolerancia-imdtravel-1  Started
+ Container projeto-tolerancia-imdtravel-1  Waiting
+ Container projeto-tolerancia-airlineshub-1  Waiting
+ Container projeto-tolerancia-exchange-1  Waiting
+ Container projeto-tolerancia-fidelity-1  Waiting
+ Container projeto-tolerancia-airlineshub-1  Healthy
+ Container projeto-tolerancia-exchange-1  Healthy
+ Container projeto-tolerancia-fidelity-1  Healthy
+ Container projeto-tolerancia-imdtravel-1  Healthy
+   ✓ Compra normal retornou 201 com degraded=false (caches aquecidos)
+
+== 1. P1 — Prazo total <= 5000 ms com dependencia pausada (docker pause)
+ Container projeto-tolerancia-airlineshub-1  Paused
+ Container projeto-tolerancia-airlineshub-1  Unpaused
+   ✓ Com airlineshub pausado respondeu status=200 em 2.522271s (<= 5.0s)
+
+== 2. P6 + P2 — Compra degradada com cache sob Tempo (/flight) + Resposta (/convert)
+ Container projeto-tolerancia-airlineshub-1  Recreate
+ Container projeto-tolerancia-exchange-1  Recreate
+ Container projeto-tolerancia-airlineshub-1  Recreated
+ Container projeto-tolerancia-exchange-1  Recreated
+ Container projeto-tolerancia-exchange-1  Starting
+ Container projeto-tolerancia-airlineshub-1  Starting
+ Container projeto-tolerancia-exchange-1  Started
+ Container projeto-tolerancia-airlineshub-1  Started
+ Container projeto-tolerancia-airlineshub-1  Waiting
+ Container projeto-tolerancia-exchange-1  Waiting
+ Container projeto-tolerancia-exchange-1  Healthy
+ Container projeto-tolerancia-airlineshub-1  Healthy
+ Container projeto-tolerancia-imdtravel-1  Restarting
+ Container projeto-tolerancia-imdtravel-1  Started
+ Container projeto-tolerancia-imdtravel-1  Running
+ Container projeto-tolerancia-imdtravel-1  Waiting
+ Container projeto-tolerancia-imdtravel-1  Healthy
+   ✓ Compra sob Tempo+Resposta retornou 201 em 1.403993s com rate=5.42, degradations=["flight-price-cache","exchange-rate-cache"]
+
+== 3. P3 + P4 + P7 — Omissao no /sell (200 incerto, sem retry, CB abre e volta sozinho)
+ Container projeto-tolerancia-airlineshub-1  Recreate
+ Container projeto-tolerancia-exchange-1  Recreate
+ Container projeto-tolerancia-exchange-1  Recreated
+ Container projeto-tolerancia-airlineshub-1  Recreated
+ Container projeto-tolerancia-airlineshub-1  Starting
+ Container projeto-tolerancia-exchange-1  Starting
+ Container projeto-tolerancia-exchange-1  Started
+ Container projeto-tolerancia-airlineshub-1  Started
+ Container projeto-tolerancia-exchange-1  Waiting
+ Container projeto-tolerancia-airlineshub-1  Waiting
+ Container projeto-tolerancia-airlineshub-1  Healthy
+ Container projeto-tolerancia-exchange-1  Healthy
+ Container projeto-tolerancia-imdtravel-1  Restarting
+ Container projeto-tolerancia-imdtravel-1  Started
+ Container projeto-tolerancia-imdtravel-1  Running
+ Container projeto-tolerancia-imdtravel-1  Waiting
+ Container projeto-tolerancia-imdtravel-1  Healthy
+   ✓ P4: Omissao no /sell retornou HTTP 200 com sell-outcome-unknown
+   ✓ P7: 3a compra falhou rapido com 503 em 0.023603s (circuito OPEN, sem chamar /sell)
+ Container projeto-tolerancia-airlineshub-1  Recreate
+ Container projeto-tolerancia-airlineshub-1  Recreated
+ Container projeto-tolerancia-airlineshub-1  Starting
+ Container projeto-tolerancia-airlineshub-1  Started
+ Container projeto-tolerancia-airlineshub-1  Waiting
+ Container projeto-tolerancia-airlineshub-1  Healthy
+ Container projeto-tolerancia-imdtravel-1  Restarting
+ Container projeto-tolerancia-imdtravel-1  Started
+ Container projeto-tolerancia-imdtravel-1  Running
+ Container projeto-tolerancia-imdtravel-1  Waiting
+ Container projeto-tolerancia-imdtravel-1  Healthy
+ Container projeto-tolerancia-airlineshub-1  Paused
+ Container projeto-tolerancia-airlineshub-1  Unpaused
+   ✓ P7: circuito abriu sob dependencia pausada e respondeu 503 rapido em 0.013352s
+   ✓ P7: circuito fechou sozinho (HALF-OPEN -> CLOSED -> 201) sem reiniciar o IMDTravel
+
+== 4. P5 — Crash do Fidelity (compra 201 degradada + bonus creditado exatamente 1x)
+ Container projeto-tolerancia-fidelity-1  Recreate
+ Container projeto-tolerancia-fidelity-1  Recreated
+ Container projeto-tolerancia-fidelity-1  Starting
+ Container projeto-tolerancia-fidelity-1  Started
+ Container projeto-tolerancia-fidelity-1  Waiting
+ Container projeto-tolerancia-fidelity-1  Healthy
+ Container projeto-tolerancia-imdtravel-1  Restarting
+ Container projeto-tolerancia-imdtravel-1  Started
+ Container projeto-tolerancia-imdtravel-1  Running
+ Container projeto-tolerancia-imdtravel-1  Waiting
+ Container projeto-tolerancia-imdtravel-1  Healthy
+   ✓ P5: todas as 3 compras retornaram 201 com Fidelity em Crash
+ Container projeto-tolerancia-fidelity-1  Recreate
+ Container projeto-tolerancia-fidelity-1  Recreated
+ Container projeto-tolerancia-fidelity-1  Starting
+ Container projeto-tolerancia-fidelity-1  Started
+ Container projeto-tolerancia-fidelity-1  Waiting
+ Container projeto-tolerancia-fidelity-1  Healthy
+   ✓ P5: 3 bonus creditados exatamente uma vez apos recuperacao do Fidelity
+
+== Resultado
+   ✓ Todas as verificacoes P1..P7 passaram!
