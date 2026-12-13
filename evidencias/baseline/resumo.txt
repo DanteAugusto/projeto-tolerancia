@@ -1,0 +1,14 @@
+RESUMO: baseline (tag BASELINE @ 3b9830c) | 2026-12-13T21:48:57Z | 79.8s
+Maquina: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64) | 12 cores, RAM 7.6 GB | Docker version 28.5.2, build ecc6942
+Carga:   120 compras, concorrencia=4, onda=1.8s
+Falhas:  flight=(0.07,5s) convert=(0.1,3s) sell=(0.03,6s) bonus=(0.12,5s)
+
+Compras tentadas:            120
+Compras concluidas (201):    53
+Respostas por codigo:        201:53, 400:8, 500:59
+Tempo (ms):                  media=2193.3 | p50=772 | p95=5807 | max=11272
+Compras > 5000 ms:           28
+Vendas invalidas em /sales:  8 (total /sales=53)
+Assentos sem venda:          54 (consumidos=107, /sales=53)
+Bonus Fidelity:              creditados=53 | pontos=23061
+Falhas nas dependencias:     tempo=31, resposta=40, omissao=7, crash=5

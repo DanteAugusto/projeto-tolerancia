@@ -1,0 +1,15 @@
+RESUMO: fault-tolerant (tag FAULT-TOLERANT @ d479deb) | 2026-12-13T21:50:28Z | 52.8s
+Maquina: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64) | 12 cores, RAM 7.6 GB | Docker version 28.5.2, build ecc6942
+Carga:   120 compras, concorrencia=4, onda=1.8s
+Falhas:  flight=(0.07,5s) convert=(0.1,3s) sell=(0.03,6s) bonus=(0.12,5s)
+
+Compras tentadas:            120
+Compras concluidas (201):    51 (2 ok, 49 degrad.)
+Respostas por codigo:        200:18, 201:51, 503:51
+Tempo (ms):                  media=647.7 | p50=513 | p95=2508 | max=2516
+Compras > 5000 ms:           0
+Vendas invalidas em /sales:  0 (total /sales=51)
+Assentos sem venda:          18 (consumidos=69, /sales=51)
+Bonus Fidelity:              creditados=51 | pontos=22377
+Degradacoes:                 bonus-deferred=26, exchange-rate-cache=39, flight-price-cache=28, sell-outcome-unknown=18
+Falhas nas dependencias:     tempo=15, resposta=22, omissao=18, crash=5

@@ -1,0 +1,77 @@
+{
+  "versao": "baseline",
+  "tag": "BASELINE",
+  "commit": "3b9830c",
+  "maquina": "Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64) | 12 cores, RAM 7.6 GB | Docker version 28.5.2, build ecc6942",
+  "executadoEm": "2026-12-13T21:48:57Z",
+  "duracaoTotalSeg": 79.8,
+  "parametros": {
+    "totalCompras": 120,
+    "concorrencia": 4,
+    "intervaloOndaSec": 1.8,
+    "prazoMaxMs": 5000,
+    "faults": {
+      "flight": {
+        "p": 0.07,
+        "ttl": 5
+      },
+      "convert": {
+        "p": 0.1,
+        "ttl": 3
+      },
+      "sell": {
+        "p": 0.03,
+        "ttl": 6
+      },
+      "bonus": {
+        "p": 0.12,
+        "ttl": 5
+      }
+    }
+  },
+  "metricas": {
+    "comprasTentadas": 120,
+    "comprasConcluidas201": 53,
+    "compras201Normais": 0,
+    "compras201Degradadas": 0,
+    "respostasPorCodigo": {
+      "201": 53,
+      "400": 8,
+      "500": 59
+    },
+    "degradacoes": {},
+    "tempoMs": {
+      "media": 2193.3,
+      "min": 9,
+      "p50": 772,
+      "p95": 5807,
+      "max": 11272
+    },
+    "acimaDoPrazo": 28,
+    "vendasRegistradas": 53,
+    "vendasInvalidas": 8,
+    "assentosConsumidos": 107,
+    "assentosSemVenda": 54,
+    "bonusCreditados": 53,
+    "totalPontosFidelity": 23061
+  },
+  "falhasObservadas": {
+    "tempo": 31,
+    "resposta": 40,
+    "omissao": 7,
+    "crash": 5
+  },
+  "acoesMecanismos": {
+    "flight_cache": 0,
+    "flight_shed": 0,
+    "exchange_invalid": 0,
+    "exchange_cache": 0,
+    "exchange_shed": 0,
+    "sell_unknown": 0,
+    "sell_shed": 0,
+    "bonus_enqueued": 0,
+    "bonus_delivered": 0,
+    "bonus_retry_later": 0,
+    "cb_open_blocks": 0
+  }
+}

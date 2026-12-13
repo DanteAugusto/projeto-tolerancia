@@ -1,0 +1,154 @@
+== Eventos registrados (fault-tolerant) ==
+
+-- Falhas injetadas --
+   tempo: 15
+   resposta: 22
+   omissao: 18
+   crash: 5
+
+-- Acoes no IMDTravel --
+   flight_cache: 65
+   flight_shed: 0
+   exchange_invalid: 22
+   exchange_cache: 70
+   exchange_shed: 14
+   sell_unknown: 18
+   sell_shed: 37
+   bonus_enqueued: 26
+   bonus_delivered: 26
+   bonus_retry_later: 2
+   cb_open_blocks: 161
+
+== 1. GET /flight - Timeout + Cache local (Tempo) ==
+   cid: p3-fault-tolerant-1797198570-12
+   resposta: HTTP 503 (815 ms) -> {"error":"service-unavailable"}
+   21:49:36.023  airlineshub  requisicao.recebida  /flight?flight=IMD300&day=2026-12-01
+   21:49:36.024  airlineshub  falha.disparada  tipo=tempo
+   21:49:36.024  airlineshub  falha.aplicada  ms=5000  tipo=tempo
+   21:49:36.828  imdtravel  flight.degraded.cache par=IMD300 2026-12-01 ageSec=4 motivo=ResourceAccessException  ms=0
+   21:49:36.829  imdtravel  exchange.shed_load motivo=CallNotPermittedException  ms=0
+   21:49:36.829  imdtravel  POST /buyTicket -> 503  ms=809
+   21:49:41.030  airlineshub  resposta.enviada  ms=5006  /flight?flight=IMD300&day=2026-12-01  status=200
+
+== 2. GET /flight - Circuit Breaker OPEN (cache rapido) ==
+   cid: p3-fault-tolerant-1797198570-16
+   resposta: HTTP 503 (8 ms) -> {"error":"service-unavailable"}
+   21:49:37.818  imdtravel  flight.degraded.cache par=IMD100 2026-12-03 ageSec=3 motivo=CallNotPermittedException  ms=0
+   21:49:37.820  imdtravel  exchange.shed_load motivo=CallNotPermittedException  ms=0
+   21:49:37.822  imdtravel  POST /buyTicket -> 503  ms=5
+
+== 3. GET /convert - Validacao + Cache local (Resposta) ==
+   cid: p3-fault-tolerant-1797198570-25
+   resposta: HTTP 201 (336 ms) -> {"transactionId":"d39dff03-1d37-482d-a883-f721c3d348d4","flight":"IMD100","day":"2026-12-03","user":"p3-fault-tolerant-1797198570","valueUSD":375.00,"valueBRL":2056.65,"rate":5.4844,"rateAsOf":"2026-12-13T21:49:36.935426655Z","bonus":375,"degraded":true,"degradations":["flight-price-cache","exchange-rate-cache"]}
+   21:49:43.219  imdtravel  flight.degraded.cache par=IMD100 2026-12-03 ageSec=8 motivo=CallNotPermittedException  ms=0
+   21:49:43.222  exchange  requisicao.recebida  /convert
+   21:49:43.223  exchange  falha.corrupcao  variante=absurdo rateEnviado=5.4844E+6
+   21:49:43.223  exchange  falha.aplicada  ms=0  tipo=resposta
+   21:49:43.223  exchange  resposta.enviada  ms=1  /convert  status=200
+   21:49:43.225  imdtravel  exchange.invalid_rate rate=5484400.0 faixa=[5.00,6.00]  ms=0
+   21:49:43.225  imdtravel  exchange.degraded.cache rate=5.4844 ageSec=1 motivo=IllegalStateException  ms=0
+   21:49:43.229  airlineshub  requisicao.recebida  /sell
+   21:49:43.538  airlineshub  resposta.enviada  ms=308  /sell  status=201
+   21:49:43.544  fidelity  requisicao.recebida  /bonus
+   21:49:43.547  fidelity  resposta.enviada  ms=2  /bonus  status=201
+   21:49:43.551  imdtravel  POST /buyTicket -> 201  ms=333
+
+== 4. GET /convert - Circuit Breaker OPEN (cache rapido) ==
+   cid: p3-fault-tolerant-1797198570-32
+   resposta: HTTP 201 (778 ms) -> {"transactionId":"e016ffdf-cc9b-4347-9ccc-49143a7e8e92","flight":"IMD200","day":"2026-12-02","user":"p3-fault-tolerant-1797198570","valueUSD":432.75,"valueBRL":2373.37,"rate":5.4844,"rateAsOf":"2026-12-13T21:49:36.935426655Z","bonus":432,"degraded":true,"degradations":["exchange-rate-cache","bonus-deferred"]}
+   21:49:45.019  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-02
+   21:49:45.021  airlineshub  resposta.enviada  ms=1  /flight?flight=IMD200&day=2026-12-02  status=200
+   21:49:45.023  imdtravel  exchange.degraded.cache rate=5.4844 ageSec=3 motivo=CallNotPermittedException  ms=0
+   21:49:45.026  airlineshub  requisicao.recebida  /sell
+   21:49:45.789  airlineshub  resposta.enviada  ms=763  /sell  status=201
+   21:49:45.791  imdtravel  fidelity.degraded.outbox user=p3-fault-tolerant-1797198570 bonus=432 motivo=CallNotPermittedException  ms=0
+   21:49:45.792  imdtravel  bonus.outbox.enqueued user=p3-fault-tolerant-1797198570 bonus=432 pending=6  ms=0
+   21:49:45.793  imdtravel  POST /buyTicket -> 201  ms=775
+   21:49:59.248  fidelity  requisicao.recebida  /bonus
+   21:49:59.249  fidelity  resposta.enviada  ms=1  /bonus  status=201
+   21:49:59.251  imdtravel  bonus.outbox.delivered user=p3-fault-tolerant-1797198570 bonus=432  ms=0
+
+== 5. POST /sell - Timeout + 0 retries + HTTP 200 (Omissao) ==
+   cid: p3-fault-tolerant-1797198570-39
+   resposta: HTTP 200 (1726 ms) -> {"transactionId":null,"flight":"IMD300","day":"2026-12-01","user":"p3-fault-tolerant-1797198570","valueUSD":510.50,"valueBRL":2805.91,"rate":5.4964,"rateAsOf":"2026-12-13T21:49:46.935553780Z","bonus":0,"degraded":true,"degradations":["sell-outcome-unknown"]}
+   21:49:48.624  airlineshub  requisicao.recebida  /flight?flight=IMD300&day=2026-12-01
+   21:49:48.629  airlineshub  resposta.enviada  ms=4  /flight?flight=IMD300&day=2026-12-01  status=200
+   21:49:48.633  exchange  requisicao.recebida  /convert
+   21:49:48.635  exchange  resposta.enviada  ms=1  /convert  status=200
+   21:49:48.640  airlineshub  requisicao.recebida  /sell
+   21:49:48.640  airlineshub  falha.disparada  tipo=omissao
+   21:49:49.346  airlineshub  falha.aplicada  ms=5294  statusOmitido=201  tipo=omissao
+   21:49:50.339  imdtravel  sell.outcome.unknown par=IMD300 2026-12-01 motivo=ResourceAccessException  ms=0
+   21:49:50.340  imdtravel  POST /buyTicket -> 200  ms=1719
+   21:49:54.641  airlineshub  resposta.omitida  ms=6000  /sell  statusOmitido=201
+
+== 6. POST /sell - Circuit Breaker OPEN (Load Shedding 503) ==
+   cid: p3-fault-tolerant-1797198570-47
+   resposta: HTTP 503 (811 ms) -> {"error":"service-unavailable"}
+   21:49:52.218  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-01
+   21:49:52.218  airlineshub  falha.aplicada  ms=3204  tipo=tempo
+   21:49:53.018  imdtravel  flight.degraded.cache par=IMD200 2026-12-01 ageSec=4 motivo=ResourceAccessException  ms=0
+   21:49:53.020  exchange  requisicao.recebida  /convert
+   21:49:53.020  exchange  falha.disparada  tipo=resposta
+   21:49:53.021  exchange  falha.corrupcao  variante=nao_numerico rateEnviado="5,50"
+   21:49:53.021  exchange  falha.aplicada  ms=0  tipo=resposta
+   21:49:53.021  exchange  resposta.enviada  ms=1  /convert  status=200
+   21:49:53.022  imdtravel  exchange.invalid_rate motivo=non_numeric raw={"rate":"5,50","asOf":"2026-12-13T21:49:46.935553780Z"}  ms=0
+   21:49:53.022  imdtravel  exchange.degraded.cache rate=5.4964 ageSec=0 motivo=IllegalStateException  ms=0
+   21:49:53.022  imdtravel  sell.shed_load par=IMD200 2026-12-01 motivo=CallNotPermittedException  ms=0
+   21:49:53.023  imdtravel  POST /buyTicket -> 503  ms=808
+   21:49:55.424  airlineshub  resposta.enviada  ms=3205  /flight?flight=IMD200&day=2026-12-01  status=200
+
+== 7. POST /bonus - BonusOutbox + Heartbeat + Entrega 1x (Crash) ==
+   cid: p3-fault-tolerant-1797198570-28
+   resposta: HTTP 201 (908 ms) -> {"transactionId":"55f0386f-d8d0-4f43-bfcc-d0e743e919bd","flight":"IMD100","day":"2026-12-01","user":"p3-fault-tolerant-1797198570","valueUSD":350.50,"valueBRL":1922.28,"rate":5.4844,"rateAsOf":"2026-12-13T21:49:36.935426655Z","bonus":350,"degraded":true,"degradations":["exchange-rate-cache","bonus-deferred"]}
+   21:49:43.222  airlineshub  requisicao.recebida  /flight?flight=IMD100&day=2026-12-01
+   21:49:43.225  airlineshub  resposta.enviada  ms=3  /flight?flight=IMD100&day=2026-12-01  status=200
+   21:49:43.232  exchange  requisicao.recebida  /convert
+   21:49:43.234  exchange  falha.corrupcao  variante=absurdo rateEnviado=5.4844E+8
+   21:49:43.235  exchange  falha.aplicada  ms=0  tipo=resposta
+   21:49:43.235  exchange  resposta.enviada  ms=2  /convert  status=200
+   21:49:43.236  imdtravel  exchange.invalid_rate rate=5.4844E+8 faixa=[5.00,6.00]  ms=0
+   21:49:43.237  imdtravel  exchange.degraded.cache rate=5.4844 ageSec=1 motivo=IllegalStateException  ms=0
+   21:49:43.239  airlineshub  requisicao.recebida  /sell
+   21:49:44.107  airlineshub  resposta.enviada  ms=867  /sell  status=201
+   21:49:44.111  fidelity  requisicao.recebida  /bonus
+   21:49:44.112  fidelity  falha.disparada  tipo=crash
+   21:49:44.112  fidelity  falha.aplicada  ms=0  tipo=crash
+   21:49:44.113  fidelity  resposta.omitida  ms=2  /bonus  statusOmitido=200
+   21:49:44.118  imdtravel  fidelity.degraded.outbox user=p3-fault-tolerant-1797198570 bonus=350 motivo=ResourceAccessException  ms=0
+   21:49:44.121  imdtravel  bonus.outbox.enqueued user=p3-fault-tolerant-1797198570 bonus=350 pending=1  ms=0
+   21:49:44.122  imdtravel  POST /buyTicket -> 201  ms=904
+   21:49:49.170  fidelity  requisicao.recebida  /bonus
+   21:49:49.170  fidelity  falha.janela.fechada  tipo=crash
+   21:49:49.172  fidelity  resposta.enviada  ms=1  /bonus  status=201
+   21:49:49.173  imdtravel  bonus.outbox.delivered user=p3-fault-tolerant-1797198570 bonus=350  ms=0
+
+== 8. POST /bonus - Circuit Breaker OPEN (adiamento imediato) ==
+   cid: p3-fault-tolerant-1797198570-31
+   resposta: HTTP 201 (617 ms) -> {"transactionId":"1fd5a024-0e68-4507-9fcf-96a333cbe16c","flight":"IMD100","day":"2026-12-02","user":"p3-fault-tolerant-1797198570","valueUSD":362.75,"valueBRL":1989.47,"rate":5.4844,"rateAsOf":"2026-12-13T21:49:36.935426655Z","bonus":362,"degraded":true,"degradations":["exchange-rate-cache","bonus-deferred"]}
+   21:49:45.019  airlineshub  requisicao.recebida  /flight?flight=IMD100&day=2026-12-02
+   21:49:45.021  airlineshub  resposta.enviada  ms=1  /flight?flight=IMD100&day=2026-12-02  status=200
+   21:49:45.027  imdtravel  exchange.degraded.cache rate=5.4844 ageSec=3 motivo=CallNotPermittedException  ms=0
+   21:49:45.030  airlineshub  requisicao.recebida  /sell
+   21:49:45.626  airlineshub  resposta.enviada  ms=595  /sell  status=201
+   21:49:45.630  imdtravel  fidelity.degraded.outbox user=p3-fault-tolerant-1797198570 bonus=362 motivo=CallNotPermittedException  ms=0
+   21:49:45.631  imdtravel  bonus.outbox.enqueued user=p3-fault-tolerant-1797198570 bonus=362 pending=5  ms=0
+   21:49:45.632  imdtravel  POST /buyTicket -> 201  ms=614
+   21:49:59.241  fidelity  requisicao.recebida  /bonus
+   21:49:59.244  fidelity  resposta.enviada  ms=3  /bonus  status=201
+   21:49:59.246  imdtravel  bonus.outbox.delivered user=p3-fault-tolerant-1797198570 bonus=362  ms=0
+
+== 9. Autorrecuperacao (P7) - 201 normal apos abertura de circuitos ==
+   primeiro CB OPEN na compra #5; recuperacao na compra #63
+   cid: p3-fault-tolerant-1797198570-63
+   resposta: HTTP 201 (788 ms) -> {"transactionId":"260c7bab-026d-4968-9d96-46372a6ebbaf","flight":"IMD300","day":"2026-12-03","user":"p3-fault-tolerant-1797198570","valueUSD":535.00,"valueBRL":2938.49,"rate":5.4925,"rateAsOf":"2026-12-13T21:49:56.935335654Z","bonus":535,"degraded":false,"degradations":[]}
+   21:49:59.418  airlineshub  requisicao.recebida  /flight?flight=IMD300&day=2026-12-03
+   21:49:59.422  airlineshub  resposta.enviada  ms=3  /flight?flight=IMD300&day=2026-12-03  status=200
+   21:49:59.425  exchange  requisicao.recebida  /convert
+   21:49:59.428  exchange  resposta.enviada  ms=2  /convert  status=200
+   21:49:59.433  airlineshub  requisicao.recebida  /sell
+   21:50:00.195  airlineshub  resposta.enviada  ms=761  /sell  status=201
+   21:50:00.198  fidelity  requisicao.recebida  /bonus
+   21:50:00.200  fidelity  resposta.enviada  ms=1  /bonus  status=201
+   21:50:00.202  imdtravel  POST /buyTicket -> 201  ms=786

@@ -1,0 +1,532 @@
+[
+  {
+    "correlationId": "p3-baseline-1797198452-4",
+    "transactionId": "851dd7cb-85db-4a3f-9cec-a2c4bcf5ef33",
+    "flight": "IMD100",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 362.75,
+    "valueBRL": 1995.13,
+    "ts": "2026-12-13T21:47:34.759799005Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-3",
+    "transactionId": "98df936c-d179-4961-ac7c-6285fba96054",
+    "flight": "IMD300",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 510.5,
+    "valueBRL": 2807.75,
+    "ts": "2026-12-13T21:47:34.777819801Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-2",
+    "transactionId": "38a10678-b63b-4b5f-8d07-5d5408cdd89a",
+    "flight": "IMD200",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 420.5,
+    "valueBRL": 2318.93,
+    "ts": "2026-12-13T21:47:39.376468609Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-7",
+    "transactionId": "1bee5111-b0ca-4d86-afcd-66b86fe0c083",
+    "flight": "IMD100",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 375.0,
+    "valueBRL": 2068.01,
+    "ts": "2026-12-13T21:47:39.455213435Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-34",
+    "transactionId": "23e42efb-984b-455e-919d-2ad62b0935da",
+    "flight": "IMD100",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 375.0,
+    "valueBRL": 2067.64,
+    "ts": "2026-12-13T21:47:53.625027759Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-39",
+    "transactionId": "7ff6fa6d-8801-4a48-9339-a7a1bb914b17",
+    "flight": "IMD300",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 510.5,
+    "valueBRL": 2814.74,
+    "ts": "2026-12-13T21:47:53.790529708Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-46",
+    "transactionId": "e16c673d-e872-4cd1-9af9-f46fb88ca030",
+    "flight": "IMD100",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 350.5,
+    "valueBRL": 1935.71,
+    "ts": "2026-12-13T21:48:01.724634853Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-50",
+    "transactionId": "08a952c0-ef3f-41fd-804c-dcdde2ced7ff",
+    "flight": "IMD200",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 432.75,
+    "valueBRL": 2389.95,
+    "ts": "2026-12-13T21:48:02.438582583Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-54",
+    "transactionId": "cc61ed22-0473-4062-aa26-5abda15fac02",
+    "flight": "IMD300",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 535.0,
+    "valueBRL": 2954.64,
+    "ts": "2026-12-13T21:48:03.009341457Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-58",
+    "transactionId": "5e2e2eb6-03e1-4ab6-b970-de58a62b0df8",
+    "flight": "IMD100",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 362.75,
+    "valueBRL": 2003.36,
+    "ts": "2026-12-13T21:48:03.582892711Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-62",
+    "transactionId": "d48ee03d-b0d2-425c-ba71-4a6d3c9136d8",
+    "flight": "IMD200",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 445.0,
+    "valueBRL": 2457.6,
+    "ts": "2026-12-13T21:48:04.440839053Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-66",
+    "transactionId": "cfc3affb-8562-41a5-a608-593ca85c43b2",
+    "flight": "IMD300",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 510.5,
+    "valueBRL": 2819.34,
+    "ts": "2026-12-13T21:48:05.234734401Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-70",
+    "transactionId": "c5db876c-9057-4be7-b761-fc7122819254",
+    "flight": "IMD100",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 375.0,
+    "valueBRL": 2071.01,
+    "ts": "2026-12-13T21:48:05.728292561Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-74",
+    "transactionId": "c2661aa0-ca1e-4fa5-9aa5-496903fa2058",
+    "flight": "IMD200",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 420.5,
+    "valueBRL": 2319.65,
+    "ts": "2026-12-13T21:48:07.521354695Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-78",
+    "transactionId": "cce591f3-fa3e-4948-b2a3-531e40db92c0",
+    "flight": "IMD300",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 522.75,
+    "valueBRL": 2883.7,
+    "ts": "2026-12-13T21:48:09.391242975Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-82",
+    "transactionId": "caed6271-5911-4d34-ac3f-6d3339ef36bf",
+    "flight": "IMD100",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 350.5,
+    "valueBRL": 1933.5,
+    "ts": "2026-12-13T21:48:11.272339087Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-55",
+    "transactionId": "6dba5612-e61f-494e-bbe2-c7e5280f727e",
+    "flight": "IMD100",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 350.5,
+    "valueBRL": 1933.5,
+    "ts": "2026-12-13T21:48:12.517540438Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-56",
+    "transactionId": "85348c12-e9b2-4d8b-a874-afac0e4964db",
+    "flight": "IMD200",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 420.5,
+    "valueBRL": 2319.65,
+    "ts": "2026-12-13T21:48:12.617064547Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-41",
+    "transactionId": "1cbfe204-ff96-47ea-9bfe-31bf31fbdaf3",
+    "flight": "IMD200",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 432.75,
+    "valueBRL": 2387.22,
+    "ts": "2026-12-13T21:48:12.780049477Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-86",
+    "transactionId": "ac495dda-028d-4ace-aebd-180ffef5b04b",
+    "flight": "IMD200",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 432.75,
+    "valueBRL": 2387.22,
+    "ts": "2026-12-13T21:48:12.997879419Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-59",
+    "transactionId": "6ed04e31-4c09-486b-8f1f-302f3ae50895",
+    "flight": "IMD200",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 432.75,
+    "valueBRL": 2387.22,
+    "ts": "2026-12-13T21:48:13.185736832Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-60",
+    "transactionId": "a7a28a22-441d-4501-95cb-16dfac8c8602",
+    "flight": "IMD300",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 522.75,
+    "valueBRL": 2883.7,
+    "ts": "2026-12-13T21:48:13.215436498Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-45",
+    "transactionId": "da07fe3b-423e-42a9-8a11-270497fbbe00",
+    "flight": "IMD300",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 535.0,
+    "valueBRL": 2951.27,
+    "ts": "2026-12-13T21:48:13.460049018Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-64",
+    "transactionId": "f6d9ec01-c595-428a-b3e1-76db570e9ea5",
+    "flight": "IMD100",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 350.5,
+    "valueBRL": 1933.5,
+    "ts": "2026-12-13T21:48:13.571230198Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-63",
+    "transactionId": "18e93895-1fcf-4b33-a55e-596fa4b53aae",
+    "flight": "IMD300",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 535.0,
+    "valueBRL": 2951.27,
+    "ts": "2026-12-13T21:48:14.071191365Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-68",
+    "transactionId": "5e5b152f-8c3d-48e1-9926-e92c0dd046ce",
+    "flight": "IMD200",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 432.75,
+    "valueBRL": 2393.58,
+    "ts": "2026-12-13T21:48:18.813045710Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-53",
+    "transactionId": "edb52252-bfb5-4b47-800c-54f23eddda88",
+    "flight": "IMD200",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 445.0,
+    "valueBRL": 2461.34,
+    "ts": "2026-12-13T21:48:19.002271594Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-71",
+    "transactionId": "4eab7341-27f2-4cd9-99cb-ea5327e2db1f",
+    "flight": "IMD200",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 445.0,
+    "valueBRL": 24613395000.0,
+    "ts": "2026-12-13T21:48:19.017584408Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-90",
+    "transactionId": "f6689906-7ca6-49db-a6cc-82c2a4d01bb9",
+    "flight": "IMD300",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 535.0,
+    "valueBRL": 2959.14,
+    "ts": "2026-12-13T21:48:19.075049018Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-76",
+    "transactionId": "7da60eb8-da06-41fd-ad9a-aeb178c60aae",
+    "flight": "IMD100",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 362.75,
+    "valueBRL": 2006406525000.0,
+    "ts": "2026-12-13T21:48:19.482152216Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-94",
+    "transactionId": "93d77caa-568f-4681-8cc0-0fedea4b201a",
+    "flight": "IMD100",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 362.75,
+    "valueBRL": 200640652.5,
+    "ts": "2026-12-13T21:48:19.818987275Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-57",
+    "transactionId": "1101ece1-adfc-4024-a09c-2f2a8191bca8",
+    "flight": "IMD300",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 510.5,
+    "valueBRL": 0.0,
+    "ts": "2026-12-13T21:48:19.830945351Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-75",
+    "transactionId": "bf454e60-ccfc-40df-a7c2-0f533c87113b",
+    "flight": "IMD300",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 510.5,
+    "valueBRL": 282362655000.0,
+    "ts": "2026-12-13T21:48:19.924773384Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-80",
+    "transactionId": "b4bb8186-581a-4eea-9569-28ada1f4974a",
+    "flight": "IMD200",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 445.0,
+    "valueBRL": -2461.34,
+    "ts": "2026-12-13T21:48:20.312447015Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-61",
+    "transactionId": "3a21bacc-c07c-49c7-b8c1-0f615f534746",
+    "flight": "IMD100",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 375.0,
+    "valueBRL": 20741625.0,
+    "ts": "2026-12-13T21:48:20.682509431Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-65",
+    "transactionId": "444ddafd-b887-44ac-a391-409904c3dc39",
+    "flight": "IMD200",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 420.5,
+    "valueBRL": 2325.83,
+    "ts": "2026-12-13T21:48:25.455689673Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-79",
+    "transactionId": "c453c263-db25-4ae3-a957-babb6a56a6ce",
+    "flight": "IMD100",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 375.0,
+    "valueBRL": 2074.16,
+    "ts": "2026-12-13T21:48:25.497047722Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-106",
+    "transactionId": "6e21772d-2a6d-42b7-8fbc-17a6db4406e0",
+    "flight": "IMD100",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 375.0,
+    "valueBRL": 2074.16,
+    "ts": "2026-12-13T21:48:25.640724459Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-84",
+    "transactionId": "2e9221b2-e3e2-43e1-bd5c-0d6ed95528bd",
+    "flight": "IMD300",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 510.5,
+    "valueBRL": 2823.63,
+    "ts": "2026-12-13T21:48:25.836446285Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-69",
+    "transactionId": "9da6c552-7e40-4219-822a-d2c401ab6832",
+    "flight": "IMD300",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 522.75,
+    "valueBRL": 2891.38,
+    "ts": "2026-12-13T21:48:26.219039342Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-110",
+    "transactionId": "b9e7720a-ada9-4364-8097-eb115a7f0487",
+    "flight": "IMD200",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 420.5,
+    "valueBRL": 0.0,
+    "ts": "2026-12-13T21:48:26.262589030Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-83",
+    "transactionId": "20710375-73bd-45b1-8e1d-2c5ecf0977d1",
+    "flight": "IMD200",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 420.5,
+    "valueBRL": 2325.83,
+    "ts": "2026-12-13T21:48:26.317551126Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-96",
+    "transactionId": "d0beaacc-6676-4cb6-8886-8bf19ded9f73",
+    "flight": "IMD300",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 522.75,
+    "valueBRL": 2894.26,
+    "ts": "2026-12-13T21:48:33.132158564Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-95",
+    "transactionId": "8c069751-5a5e-4432-a2b7-67a3f993d856",
+    "flight": "IMD200",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 432.75,
+    "valueBRL": 2395.96,
+    "ts": "2026-12-13T21:48:33.508067581Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-100",
+    "transactionId": "326a74dc-3b04-4f2b-b67e-af0c9283ef63",
+    "flight": "IMD100",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 350.5,
+    "valueBRL": 1940.58,
+    "ts": "2026-12-13T21:48:33.544708762Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-77",
+    "transactionId": "dd0009d4-f8bc-4cd0-8924-6477897f2791",
+    "flight": "IMD200",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 432.75,
+    "valueBRL": 2395.96,
+    "ts": "2026-12-13T21:48:33.682786508Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-104",
+    "transactionId": "767a297b-898b-47c2-a52e-d92a40308166",
+    "flight": "IMD200",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 432.75,
+    "valueBRL": 2395.96,
+    "ts": "2026-12-13T21:48:34.263300071Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-107",
+    "transactionId": "aa61a009-5c45-4e9a-9bc8-9a127dfef367",
+    "flight": "IMD200",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 445.0,
+    "valueBRL": 2469.35,
+    "ts": "2026-12-13T21:48:40.224039018Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-85",
+    "transactionId": "815343ff-7b4d-4e07-afe0-0f5db04c9620",
+    "flight": "IMD100",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 362.75,
+    "valueBRL": 2012.94,
+    "ts": "2026-12-13T21:48:40.454219116Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-112",
+    "transactionId": "c649795d-2360-44e9-a671-e58f3d4600ab",
+    "flight": "IMD100",
+    "day": "2026-12-02",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 362.75,
+    "valueBRL": 2012.94,
+    "ts": "2026-12-13T21:48:40.577849365Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-111",
+    "transactionId": "0a418b08-e558-46bc-a18b-fb8c551dda43",
+    "flight": "IMD300",
+    "day": "2026-12-01",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 510.5,
+    "valueBRL": 2832.82,
+    "ts": "2026-12-13T21:48:40.788284361Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-116",
+    "transactionId": "830a6182-03ab-4a98-a508-28120e0e95fe",
+    "flight": "IMD200",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 445.0,
+    "valueBRL": 2469.35,
+    "ts": "2026-12-13T21:48:41.025200592Z"
+  },
+  {
+    "correlationId": "p3-baseline-1797198452-89",
+    "transactionId": "1538ee20-1d1f-4283-bd73-cd0f2333847b",
+    "flight": "IMD200",
+    "day": "2026-12-03",
+    "user": "p3-baseline-1797198452",
+    "valueUSD": 445.0,
+    "valueBRL": 2469.35,
+    "ts": "2026-12-13T21:48:41.338924231Z"
+  }
+]
