@@ -15,7 +15,7 @@ def banner(cfg: dict[str, Any]) -> None:
     f = cfg["faults"]
     print(c("cyan", "━" * 78))
     print(c("bold", "  IMDTravel · Experimento Parte 3 (BASELINE vs FAULT-TOLERANT)"))
-    print(f"  Carga: {cfg['total_compras']} compras | {cfg['concorrencia']} workers | pausa {cfg['intervalo_sec']}s | prazo P1 = {cfg['prazo_ms']} ms")
+    print(f"  Carga: {cfg['total_compras']} compras | {cfg['concorrencia']} workers | onda {cfg['intervalo_onda_sec']}s | prazo P1 = {cfg['prazo_ms']} ms")
     print(
         f"  Falhas simultaneas: Tempo({f['flight']['p']},{f['flight']['ttl']}s)  "
         f"Resposta({f['convert']['p']},{f['convert']['ttl']}s)  "
@@ -73,11 +73,11 @@ def tabela_comparativa(base: dict[str, Any], ft: dict[str, Any]) -> None:
          f"{mb['assentosConsumidos']} x {mb['bonusCreditados']}",
          f"{mf['vendasRegistradas']} x {mf['bonusCreditados']}"),
     ]
-    w0 = max(len("Medida (Secao 3.3)"), *(len(r[0]) for r in linhas))
+    w0 = max(len("Medida"), *(len(r[0]) for r in linhas))
     w1 = max(len("BASELINE"), *(len(r[1]) for r in linhas))
     w2 = max(len("FAULT-TOLERANT"), *(len(r[2]) for r in linhas))
     print(f"\n┌{'─' * (w0 + 2)}┬{'─' * (w1 + 2)}┬{'─' * (w2 + 2)}┐")
-    print(f"│ {c('bold', 'Medida (Secao 3.3)'.ljust(w0))} │ {c('yellow', 'BASELINE'.ljust(w1))} │ {c('green', 'FAULT-TOLERANT'.ljust(w2))} │")
+    print(f"│ {c('bold', 'Medida'.ljust(w0))} │ {c('yellow', 'BASELINE'.ljust(w1))} │ {c('green', 'FAULT-TOLERANT'.ljust(w2))} │")
     print(f"├{'─' * (w0 + 2)}┼{'─' * (w1 + 2)}┼{'─' * (w2 + 2)}┤")
     for nome, vb, vf in linhas:
         print(f"│ {nome.ljust(w0)} │ {vb.ljust(w1)} │ {vf.ljust(w2)} │")

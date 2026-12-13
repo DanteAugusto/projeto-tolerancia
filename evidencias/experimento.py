@@ -26,14 +26,14 @@ import analise
 import ui
 
 DEFAULTS: dict[str, Any] = {
-    "total_compras": 120, "concorrencia": 4, "intervalo_sec": 0.3,
+    "total_compras": 120, "concorrencia": 4, "intervalo_onda_sec": 1.8,
     "prazo_ms": 5000, "drain_wait_sec": 90, "host_port": 8080,
     "catalog_seats": 20, "exchange_min": 5.00, "exchange_max": 6.00,
     "faults": {
-        "flight": {"p": 0.25, "ttl": 6},
-        "convert": {"p": 0.30, "ttl": 4},
+        "flight": {"p": 0.20, "ttl": 5},
+        "convert": {"p": 0.25, "ttl": 3},
         "sell": {"p": 0.15, "ttl": 6},
-        "bonus": {"p": 0.20, "ttl": 6},
+        "bonus": {"p": 0.20, "ttl": 5},
     },
 }
 TAGS = {"baseline": "BASELINE", "fault-tolerant": "FAULT-TOLERANT"}
@@ -107,15 +107,18 @@ def fazer_compra(url: str, seq: int, cid: str, voo: str, dia: str, usuario: str)
 
 def disparar_carga(versao: str, usuario: str, exec_id: int, pares: list[tuple[str, str]], cfg: dict[str, Any]) -> tuple[list[dict[str, Any]], float]:
     url = f"http://localhost:{cfg['host_port']}"
-    total, conc, pausa, prazo = cfg["total_compras"], cfg["concorrencia"], cfg["intervalo_sec"], cfg["prazo_ms"]
+    total, conc, onda_sec, prazo = cfg["total_compras"], cfg["concorrencia"], cfg["intervalo_onda_sec"], cfg["prazo_ms"]
     resultados: list[dict[str, Any]] = []
     counts: dict[str, int] = {}
     lock, stats = threading.Lock(), {"acima": 0, "max": 0}
+    t0 = time.perf_counter()
 
     def worker(w: int) -> None:
-        if w > 0:
-            time.sleep(w * 0.15)
-        for seq in range(w + 1, total + 1, conc):
+        for passo_idx, seq in enumerate(range(w + 1, total + 1, conc)):
+            alvo = t0 + passo_idx * onda_sec
+            espera = alvo - time.perf_counter()
+            if espera > 0:
+                time.sleep(espera)
             voo, dia = pares[(seq - 1) % len(pares)]
             res = fazer_compra(url, seq, f"p3-{versao}-{exec_id}-{seq}", voo, dia, usuario)
             with lock:
@@ -124,10 +127,7 @@ def disparar_carga(versao: str, usuario: str, exec_id: int, pares: list[tuple[st
                 stats["acima"] += int(res["time_ms"] > prazo)
                 stats["max"] = max(stats["max"], res["time_ms"])
                 ui.progresso(len(resultados), total, counts, stats["acima"], stats["max"])
-            if seq + conc <= total:
-                time.sleep(pausa)
 
-    t0 = time.perf_counter()
     with ThreadPoolExecutor(max_workers=conc) as pool:
         for fut in [pool.submit(worker, w) for w in range(conc)]:
             fut.result()
@@ -271,7 +271,7 @@ def main() -> int:
     p.add_argument("alvo", nargs="?", default="ambos", choices=["baseline", "fault-tolerant", "ambos"])
     p.add_argument("--compras", type=int, default=DEFAULTS["total_compras"], help="Total de compras (padrao: 120)")
     p.add_argument("--concorrencia", type=int, default=DEFAULTS["concorrencia"], help="Workers simultaneos (padrao: 4)")
-    p.add_argument("--intervalo", type=float, default=DEFAULTS["intervalo_sec"], help="Pausa por worker em s (padrao: 0.3)")
+    p.add_argument("--intervalo", type=float, default=DEFAULTS["intervalo_onda_sec"], help="Cadencia entre ondas em s (padrao: 1.8)")
     p.add_argument("--out-dir", type=Path, default=None, help="Pasta de saida (padrao: evidencias/)")
     args = p.parse_args()
 
@@ -288,7 +288,7 @@ def main() -> int:
         print(ui.c("red", "Docker nao esta acessivel. Inicie o Docker Desktop/daemon e tente novamente."), file=sys.stderr)
         return 2
 
-    cfg = {**DEFAULTS, "total_compras": args.compras, "concorrencia": args.concorrencia, "intervalo_sec": args.intervalo}
+    cfg = {**DEFAULTS, "total_compras": args.compras, "concorrencia": args.concorrencia, "intervalo_onda_sec": args.intervalo}
     out_root = args.out_dir or (repo / "evidencias")
     ui.banner(cfg)
     maquina = info_maquina(repo)

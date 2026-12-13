@@ -70,7 +70,7 @@ def montar_metricas(
         "duracaoTotalSeg": round(duracao_s, 1),
         "parametros": {
             "totalCompras": cfg["total_compras"], "concorrencia": cfg["concorrencia"],
-            "intervaloWorkerSec": cfg["intervalo_sec"], "prazoMaxMs": cfg["prazo_ms"],
+            "intervaloOndaSec": cfg["intervalo_onda_sec"], "prazoMaxMs": cfg["prazo_ms"],
             "faults": cfg["faults"],
         },
         "metricas": {
@@ -136,20 +136,28 @@ def gerar_mecanismos_txt(versao: str, compras: list[dict[str, Any]], logs: list[
     if versao == "fault-tolerant":
         out += ["", "-- Acoes no IMDTravel --", *(f"   {k}: {v}" for k, v in acoes.items())]
         entregues = {e.get("cid") for e in logs if e.get("svc") == "imdtravel" and str(e.get("event", "")).startswith("bonus.outbox.delivered")}
-        casos = [
-            ("1. GET /flight - Timeout + Cache local (Tempo)", r"^flight\.degraded\.cache.*ResourceAccessException"),
-            ("2. GET /flight - Circuit Breaker OPEN (cache rapido)", r"^flight\.(degraded\.cache|shed_load).*CallNotPermittedException"),
-            ("3. GET /convert - Validacao + Cache local (Resposta)", r"^exchange\.degraded\.cache.*IllegalStateException"),
-            ("4. GET /convert - Circuit Breaker OPEN (cache rapido)", r"^exchange\.(degraded\.cache|shed_load).*CallNotPermittedException"),
-            ("5. POST /sell - Timeout + 0 retries + HTTP 200 (Omissao)", r"^sell\.outcome\.unknown"),
-            ("6. POST /sell - Circuit Breaker OPEN (Load Shedding 503)", r"^sell\.shed_load"),
-            ("8. POST /bonus - Circuit Breaker OPEN (adiamento imediato)", r"^fidelity\.degraded\.outbox.*CallNotPermittedException"),
-        ]
-        for titulo, padrao in casos[:6]:
-            add(titulo, achar(lambda e, p=padrao: e.get("svc") == "imdtravel" and bool(re.match(p, str(e.get("event", ""))))))
+        def achar_ou(padrao_pref: str, padrao_alt: str) -> str | None:
+            return (
+                achar(lambda e: e.get("svc") == "imdtravel" and bool(re.match(padrao_pref, str(e.get("event", "")))))
+                or achar(lambda e: e.get("svc") == "imdtravel" and bool(re.match(padrao_alt, str(e.get("event", "")))))
+            )
+
+        add("1. GET /flight - Timeout + Cache local (Tempo)",
+            achar(lambda e: e.get("svc") == "imdtravel" and bool(re.match(r"^flight\.degraded\.cache.*ResourceAccessException", str(e.get("event", ""))))))
+        add("2. GET /flight - Circuit Breaker OPEN (cache rapido)",
+            achar_ou(r"^flight\.degraded\.cache.*CallNotPermittedException", r"^flight\.shed_load.*CallNotPermittedException"))
+        add("3. GET /convert - Validacao + Cache local (Resposta)",
+            achar(lambda e: e.get("svc") == "imdtravel" and bool(re.match(r"^exchange\.degraded\.cache.*IllegalStateException", str(e.get("event", ""))))))
+        add("4. GET /convert - Circuit Breaker OPEN (cache rapido)",
+            achar_ou(r"^exchange\.degraded\.cache.*CallNotPermittedException", r"^exchange\.shed_load.*CallNotPermittedException"))
+        add("5. POST /sell - Timeout + 0 retries + HTTP 200 (Omissao)",
+            achar(lambda e: e.get("svc") == "imdtravel" and str(e.get("event", "")).startswith("sell.outcome.unknown")))
+        add("6. POST /sell - Circuit Breaker OPEN (Load Shedding 503)",
+            achar(lambda e: e.get("svc") == "imdtravel" and str(e.get("event", "")).startswith("sell.shed_load")))
         add("7. POST /bonus - BonusOutbox + Heartbeat + Entrega 1x (Crash)",
             achar(lambda e: e.get("svc") == "imdtravel" and str(e.get("event", "")).startswith("bonus.outbox.enqueued") and e.get("cid") in entregues))
-        add(casos[6][0], achar(lambda e, p=casos[6][1]: e.get("svc") == "imdtravel" and bool(re.match(p, str(e.get("event", ""))))))
+        add("8. POST /bonus - Circuit Breaker OPEN (adiamento imediato)",
+            achar(lambda e: e.get("svc") == "imdtravel" and bool(re.match(r"^fidelity\.degraded\.outbox.*CallNotPermittedException", str(e.get("event", ""))))))
 
         aberturas = [int(m.group(1)) for e in logs if e.get("svc") == "imdtravel" and "CallNotPermittedException" in str(e.get("event", "")) and (m := re.search(r"-(\d+)$", str(e.get("cid", ""))))]
         rec = next((c for c in compras if aberturas and c["seq"] > min(aberturas) and c["http_code"] == "201" and c["degraded"] is False), None)
@@ -171,7 +179,7 @@ def gerar_resumo_txt(m: dict[str, Any]) -> str:
     linhas = [
         f"RESUMO: {m['versao']} (tag {m['tag']} @ {m['commit']}) | {m['executadoEm']} | {m['duracaoTotalSeg']}s",
         f"Maquina: {m['maquina']}",
-        f"Carga:   {p['totalCompras']} compras, concorrencia={p['concorrencia']}, pausa={p['intervaloWorkerSec']}s",
+        f"Carga:   {p['totalCompras']} compras, concorrencia={p['concorrencia']}, onda={p['intervaloOndaSec']}s",
         f"Falhas:  flight=({fl['flight']['p']},{fl['flight']['ttl']}s) convert=({fl['convert']['p']},{fl['convert']['ttl']}s) sell=({fl['sell']['p']},{fl['sell']['ttl']}s) bonus=({fl['bonus']['p']},{fl['bonus']['ttl']}s)",
         "",
         f"Compras tentadas:            {met['comprasTentadas']}",
@@ -201,9 +209,9 @@ def gerar_comparacao_md(out_dir: Path) -> Path | None:
         f"- **BASELINE:** tag `{b['tag']}` (`{b['commit']}`), em `{b['executadoEm']}`",
         f"- **FAULT-TOLERANT:** tag `{f['tag']}` (`{f['commit']}`), em `{f['executadoEm']}`",
         f"- **Maquina:** {f['maquina']}",
-        f"- **Carga:** {pf['totalCompras']} compras, concorrencia = {pf['concorrencia']} workers, pausa = {pf['intervaloWorkerSec']} s, prazo = {pf['prazoMaxMs']} ms",
+        f"- **Carga:** {pf['totalCompras']} compras, concorrencia = {pf['concorrencia']} workers, cadencia = {pf['intervaloOndaSec']} s/onda, prazo = {pf['prazoMaxMs']} ms",
         f"- **Falhas simultaneas:** `flight` ({fl['flight']['p']}, {fl['flight']['ttl']}s), `convert` ({fl['convert']['p']}, {fl['convert']['ttl']}s), `sell` ({fl['sell']['p']}, {fl['sell']['ttl']}s), `bonus` ({fl['bonus']['p']}, {fl['bonus']['ttl']}s)",
-        "", "## Tabela comparativa (Secao 3.3)", "",
+        "", "## Comparacao", "",
         "| Medida | BASELINE | FAULT-TOLERANT |", "|---|---|---|",
         f"| Compras tentadas | {mb['comprasTentadas']} | {mf['comprasTentadas']} |",
         f"| Compras concluidas (201) | {mb['comprasConcluidas201']} | {mf['comprasConcluidas201']} ({mf['compras201Normais']} normais, {mf['compras201Degradadas']} degradadas) |",
