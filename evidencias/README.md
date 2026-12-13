@@ -1,44 +1,38 @@
-# Evidencias da Parte 3 (`BASELINE` vs `FAULT-TOLERANT`)
+# Evidências — Parte 3
 
-Executa o mesmo procedimento contra as tags `BASELINE` e `FAULT-TOLERANT` com as 4 falhas ligadas simultaneamente, sem editar o codigo do `IMDTravel`.
+Script em Python para rodar a carga com as 4 falhas ligadas contra `BASELINE` e `FAULT-TOLERANT` e comparar os resultados.
 
 ## Requisitos
 
-- `python3` (biblioteca padrao, sem `pip install`)
-- `docker` (Compose v2 rodando) e `git`
+- `python3` (só biblioteca padrão)
+- `docker` (Compose v2) e `git`
 
 ## Como rodar
 
-Na raiz do repositorio (com as tags atualizadas via `git fetch origin --tags`):
+Na raiz do repositório:
 
 ```bash
-# Execucao oficial completa (120 compras, 4 workers, ambas as tags)
+git fetch origin --tags
 python3 evidencias/experimento.py
 ```
 
-Outras opcoes:
+Para rodar só uma tag ou testar com menos compras:
 
 ```bash
-# Rodar apenas uma versao
 python3 evidencias/experimento.py baseline
 python3 evidencias/experimento.py fault-tolerant
-
-# Demo rapida para gravacao do video (nao sobrescreve evidencias/)
-python3 evidencias/experimento.py --compras 40 --out-dir /tmp/demo-video
+python3 evidencias/experimento.py --compras 40 --out-dir /tmp/demo
 ```
 
-## Parametros padrao (identicos nas duas versoes)
+## Configuração padrão
 
-- Carga: `120` compras, `4` workers simultaneos, pausa de `0.3s` por worker, prazo P1 de `5000 ms`
-- Falhas simultaneas (`IMAGE_TAG=parte2`):
-  - `GET /flight` (Tempo): `FAULT_FLIGHT_P=0.25`, `FAULT_FLIGHT_TTL_SEC=6`
-  - `GET /convert` (Resposta): `FAULT_CONVERT_P=0.30`, `FAULT_CONVERT_TTL_SEC=4`
-  - `POST /sell` (Omissao): `FAULT_SELL_P=0.15`, `FAULT_SELL_TTL_SEC=6`
-  - `POST /bonus` (Crash): `FAULT_BONUS_P=0.20`, `FAULT_BONUS_TTL_SEC=6`
+- `120` compras, `4` workers simultâneos, pausa de `0.3s` por worker
+- `GET /flight`: `p=0.25`, `ttl=6s`
+- `GET /convert`: `p=0.30`, `ttl=4s`
+- `POST /sell`: `p=0.15`, `ttl=6s`
+- `POST /bonus`: `p=0.20`, `ttl=6s`
 
-## Saidas geradas
+## Arquivos gerados
 
-- `evidencias/baseline/` e `evidencias/fault-tolerant/`:
-  - `compras.csv`, `sales.json`, `logs.jsonl`
-  - `metricas.json`, `resumo.txt`, `mecanismos-em-acao.txt`
-- `evidencias/comparacao.md`: tabela comparativa pronta (Secao 3.3 da especificacao)
+- `evidencias/baseline/` e `evidencias/fault-tolerant/`: `compras.csv`, `sales.json`, `logs.jsonl`, `metricas.json`, `resumo.txt` e `mecanismos-em-acao.txt`
+- `evidencias/comparacao.md`: resumo comparativo das duas execuções
