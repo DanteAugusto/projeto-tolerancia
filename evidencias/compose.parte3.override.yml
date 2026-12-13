@@ -1,0 +1,4 @@
+services:
+  imdtravel:
+    build:
+      context: ${IMDTRAVEL_BUILD_CONTEXT:?IMDTRAVEL_BUILD_CONTEXT must point to the selected tag's IMDTravel directory}

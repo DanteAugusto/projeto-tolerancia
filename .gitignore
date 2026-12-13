@@ -6,3 +6,4 @@ sales.jsonl
 *.iml
 .vscode/
 .DS_Store
+/evidencias/resultados/

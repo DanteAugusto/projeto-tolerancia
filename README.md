@@ -130,3 +130,43 @@ cd IMDTravel && ./mvnw test && cd ..
 # 4. Suíte automatizada da Parte 2 (inclui docker pause para P1 e verificação de P2..P7)
 ./testes-parte2.sh
 ```
+
+## Comparação BASELINE × FAULT-TOLERANT (Parte 3)
+
+O comparador usa worktrees temporárias das tags, sem trocar o checkout de trabalho:
+
+```bash
+bash ./evidencias/comparar-versoes.sh
+```
+
+Requer Git, Docker Compose v2, `curl`, Python 3 e Bash. Execute em uma máquina
+com o Docker funcionando. O script executa 100 compras por versão em lotes de 10,
+com as quatro falhas habilitadas; usa os mesmos valores, catálogo e imagens
+`parte2` nas duas rodadas. As probabilidades padrão são `0.30` para permitir que
+parte das compras avance até o endpoint de bônus; os TTLs padrão são 3 s (flight),
+5 s (sell), 0 s (convert) e 10 s (bonus). Confira no resumo que cada falha disparou
+pelo menos duas vezes. Para alterar a carga ou os parâmetros sem editar o script:
+
+```bash
+PURCHASES=120 CONCURRENCY=12 CATALOG_SEATS=150 \
+FAULT_FLIGHT_P=0.30 FAULT_FLIGHT_TTL_SEC=3 \
+FAULT_SELL_P=0.30 FAULT_SELL_TTL_SEC=5 \
+FAULT_CONVERT_P=0.30 FAULT_CONVERT_TTL_SEC=0 \
+FAULT_BONUS_P=0.30 FAULT_BONUS_TTL_SEC=10 \
+bash ./evidencias/comparar-versoes.sh
+```
+
+O aquecimento é feito sem falhas; em seguida, o script remove apenas os registros
+de venda e outbox desse aquecimento, preserva os caches, recria as dependências
+para repor estoque/pontos e inicia a medição com `/sales` vazio. Cada rodada usa um
+nome de projeto e volume Compose próprios; containers e volumes temporários são
+removidos no fim, enquanto os resultados permanecem em
+`evidencias/resultados/<run-id>/`. A composição atual é usada para ambas as tags,
+com o contexto de build do IMDTravel apontado para cada worktree, garantindo as
+mesmas imagens `parte2` e configuração de injeção nas duas execuções.
+
+Cada versão gera `compras.csv`, respostas individuais, `logs.jsonl`,
+`logs-correlacionados.txt` e `resumo.json`/`resumo.txt`. O diretório da execução
+também contém `comparacao.csv` e `comparacao.txt` com as métricas lado a lado,
+além de `parametros.txt` e `execucao.log` para registrar as configurações e a
+saída do próprio script.
