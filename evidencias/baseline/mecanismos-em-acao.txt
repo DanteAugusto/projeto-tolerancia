@@ -1,69 +1,70 @@
 == Eventos registrados (baseline) ==
 
 -- Falhas injetadas --
-   tempo: 31
-   resposta: 40
-   omissao: 7
-   crash: 5
+   tempo: 43
+   resposta: 48
+   omissao: 12
+   crash: 6
 
 == 1. BASELINE sob Tempo (sem timeout) ==
-   cid: p3-baseline-1797198452-2
-   resposta: HTTP 201 (5807 ms) -> {"transactionId":"38a10678-b63b-4b5f-8d07-5d5408cdd89a","flight":"IMD200","day":"2026-12-01","user":"p3-baseline-1797198452","valueUSD":420.50,"valueBRL":2318.93,"rate":5.5147,"rateAsOf":"2026-12-13T21:47:35.636971436Z","bonus":420}
-   21:47:33.749  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-01
-   21:47:33.749  airlineshub  falha.disparada  tipo=tempo
-   21:47:33.751  airlineshub  falha.aplicada  ms=4999  tipo=tempo
-   21:47:38.754  airlineshub  resposta.enviada  ms=5005  /flight?flight=IMD200&day=2026-12-01  status=200
-   21:47:38.759  exchange  requisicao.recebida  /convert
-   21:47:38.761  exchange  resposta.enviada  ms=2  /convert  status=200
-   21:47:38.766  airlineshub  requisicao.recebida  /sell
-   21:47:39.364  airlineshub  resposta.enviada  ms=598  /sell  status=201
-   21:47:39.372  fidelity  requisicao.recebida  /bonus
-   21:47:39.374  fidelity  resposta.enviada  ms=2  /bonus  status=201
-   21:47:39.378  imdtravel  POST /buyTicket -> 201  ms=5790
+   cid: p3-baseline-1797200712-12
+   resposta: HTTP 201 (5814 ms) -> {"transactionId":"c1d8df39-06e2-4574-ad50-d39798138ebe","flight":"IMD300","day":"2026-12-01","user":"p3-baseline-1797200712","valueUSD":510.50,"valueBRL":2811.94,"rate":5.5082,"rateAsOf":"2026-12-13T22:25:14.938402331Z","bonus":510}
+   22:25:17.578  airlineshub  requisicao.recebida  /flight?flight=IMD300&day=2026-12-01
+   22:25:17.578  airlineshub  falha.disparada  tipo=tempo
+   22:25:17.579  airlineshub  falha.aplicada  ms=4999  tipo=tempo
+   22:25:22.579  airlineshub  resposta.enviada  ms=5001  /flight?flight=IMD300&day=2026-12-01  status=200
+   22:25:22.585  exchange  requisicao.recebida  /convert
+   22:25:22.585  exchange  falha.janela.fechada  tipo=resposta
+   22:25:22.586  exchange  resposta.enviada  ms=1  /convert  status=200
+   22:25:22.590  airlineshub  requisicao.recebida  /sell
+   22:25:23.379  airlineshub  resposta.enviada  ms=789  /sell  status=201
+   22:25:23.382  fidelity  requisicao.recebida  /bonus
+   22:25:23.384  fidelity  resposta.enviada  ms=2  /bonus  status=201
+   22:25:23.387  imdtravel  POST /buyTicket -> 201  ms=5811
 
 == 2. BASELINE sob Resposta (taxa invalida aceita) ==
-   cid: p3-baseline-1797198452-71
-   resposta: HTTP 201 (530 ms) -> {"transactionId":"4eab7341-27f2-4cd9-99cb-ea5327e2db1f","flight":"IMD200","day":"2026-12-03","user":"p3-baseline-1797198452","valueUSD":445.00,"valueBRL":24613395000.00,"rate":5.5311E+7,"rateAsOf":"2026-12-13T21:48:16.745631394Z","bonus":445}
-   21:48:18.493  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-03
-   21:48:18.493  airlineshub  falha.janela.fechada  tipo=tempo
-   21:48:18.494  airlineshub  resposta.enviada  ms=1  /flight?flight=IMD200&day=2026-12-03  status=200
-   21:48:18.497  exchange  requisicao.recebida  /convert
-   21:48:18.498  exchange  falha.corrupcao  variante=absurdo rateEnviado=5.5311E+7
-   21:48:18.498  exchange  falha.aplicada  ms=0  tipo=resposta
-   21:48:18.498  exchange  resposta.enviada  ms=1  /convert  status=200
-   21:48:18.501  airlineshub  requisicao.recebida  /sell
-   21:48:19.011  airlineshub  resposta.enviada  ms=509  /sell  status=201
-   21:48:19.015  fidelity  requisicao.recebida  /bonus
-   21:48:19.017  fidelity  resposta.enviada  ms=1  /bonus  status=201
-   21:48:19.018  imdtravel  POST /buyTicket -> 201  ms=527
+   cid: p3-baseline-1797200712-13
+   resposta: HTTP 201 (3572 ms) -> {"transactionId":"a3785a39-11cc-4a67-94ac-28103b36e7a1","flight":"IMD100","day":"2026-12-02","user":"p3-baseline-1797200712","valueUSD":362.75,"valueBRL":-1998.10,"rate":-5.5082,"rateAsOf":"2026-12-13T22:25:14.938402331Z","bonus":362}
+   22:25:19.378  airlineshub  requisicao.recebida  /flight?flight=IMD100&day=2026-12-02
+   22:25:19.379  airlineshub  falha.aplicada  ms=3199  tipo=tempo
+   22:25:22.580  airlineshub  resposta.enviada  ms=3201  /flight?flight=IMD100&day=2026-12-02  status=200
+   22:25:22.589  exchange  requisicao.recebida  /convert
+   22:25:22.590  exchange  falha.disparada  tipo=resposta
+   22:25:22.591  exchange  falha.corrupcao  variante=negativo rateEnviado=-5.5082
+   22:25:22.591  exchange  falha.aplicada  ms=0  tipo=resposta
+   22:25:22.591  exchange  resposta.enviada  ms=2  /convert  status=200
+   22:25:22.595  airlineshub  requisicao.recebida  /sell
+   22:25:22.933  airlineshub  resposta.enviada  ms=337  /sell  status=201
+   22:25:22.937  fidelity  requisicao.recebida  /bonus
+   22:25:22.937  fidelity  falha.janela.fechada  tipo=crash
+   22:25:22.939  fidelity  resposta.enviada  ms=1  /bonus  status=201
+   22:25:22.944  imdtravel  POST /buyTicket -> 201  ms=3568
 
 == 3. BASELINE sob Omissao (assento consumido + 500) ==
-   cid: p3-baseline-1797198452-92
-   resposta: HTTP 500 (6019 ms) -> {"timestamp":"2026-12-13T21:48:32.793Z","status":500,"error":"Internal Server Error","path":"/buyTicket"}
-   21:48:25.850  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-01
-   21:48:25.852  airlineshub  resposta.enviada  ms=1  /flight?flight=IMD200&day=2026-12-01  status=200
-   21:48:25.854  exchange  requisicao.recebida  /convert
-   21:48:25.855  exchange  falha.corrupcao  variante=absurdo rateEnviado=5.5311E+8
-   21:48:25.855  exchange  falha.aplicada  ms=0  tipo=resposta
-   21:48:25.855  exchange  resposta.enviada  ms=1  /convert  status=200
-   21:48:25.858  airlineshub  requisicao.recebida  /sell
-   21:48:25.858  airlineshub  falha.disparada  tipo=omissao
-   21:48:26.211  airlineshub  falha.aplicada  ms=5647  statusOmitido=201  tipo=omissao
-   21:48:32.789  airlineshub  resposta.omitida  ms=6000  /sell  statusOmitido=201
-   21:48:32.792  imdtravel  POST /buyTicket -> 500  ms=6014
+   cid: p3-baseline-1797200712-29
+   resposta: HTTP 500 (10794 ms) -> {"timestamp":"2026-12-13T22:25:43.038Z","status":500,"error":"Internal Server Error","path":"/buyTicket"}
+   22:25:29.536  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-01
+   22:25:29.537  airlineshub  falha.aplicada  ms=4775  tipo=tempo
+   22:25:37.026  airlineshub  resposta.enviada  ms=4776  /flight?flight=IMD200&day=2026-12-01  status=200
+   22:25:37.029  exchange  requisicao.recebida  /convert
+   22:25:37.031  exchange  resposta.enviada  ms=1  /convert  status=200
+   22:25:37.035  airlineshub  requisicao.recebida  /sell
+   22:25:37.035  airlineshub  falha.disparada  tipo=omissao
+   22:25:37.496  airlineshub  falha.aplicada  ms=5539  statusOmitido=201  tipo=omissao
+   22:25:43.035  airlineshub  resposta.omitida  ms=6000  /sell  statusOmitido=201
+   22:25:43.037  imdtravel  POST /buyTicket -> 500  ms=10790
 
 == 4. BASELINE sob Crash do Fidelity (assento consumido + 500) ==
-   cid: p3-baseline-1797198452-8
-   resposta: HTTP 500 (4193 ms) -> {"timestamp":"2026-12-13T21:47:39.555Z","status":500,"error":"Internal Server Error","path":"/buyTicket"}
-   21:47:35.377  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-03
-   21:47:35.377  airlineshub  falha.aplicada  ms=3372  tipo=tempo
-   21:47:38.754  airlineshub  resposta.enviada  ms=3376  /flight?flight=IMD200&day=2026-12-03  status=200
-   21:47:38.760  exchange  requisicao.recebida  /convert
-   21:47:38.761  exchange  resposta.enviada  ms=1  /convert  status=200
-   21:47:38.765  airlineshub  requisicao.recebida  /sell
-   21:47:39.534  airlineshub  resposta.enviada  ms=768  /sell  status=201
-   21:47:39.539  fidelity  requisicao.recebida  /bonus
-   21:47:39.539  fidelity  falha.disparada  tipo=crash
-   21:47:39.540  fidelity  falha.aplicada  ms=0  tipo=crash
-   21:47:39.541  fidelity  resposta.omitida  ms=2  /bonus  statusOmitido=200
-   21:47:39.548  imdtravel  POST /buyTicket -> 500  ms=4173
+   cid: p3-baseline-1797200712-4
+   resposta: HTTP 500 (631 ms) -> {"timestamp":"2026-12-13T22:25:14.601Z","status":500,"error":"Internal Server Error","path":"/buyTicket"}
+   22:25:14.097  airlineshub  requisicao.recebida  /flight?flight=IMD100&day=2026-12-02
+   22:25:14.136  airlineshub  resposta.enviada  ms=38  /flight?flight=IMD100&day=2026-12-02  status=200
+   22:25:14.175  exchange  requisicao.recebida  /convert
+   22:25:14.196  exchange  resposta.enviada  ms=20  /convert  status=200
+   22:25:14.219  airlineshub  requisicao.recebida  /sell
+   22:25:14.569  airlineshub  resposta.enviada  ms=350  /sell  status=201
+   22:25:14.579  fidelity  requisicao.recebida  /bonus
+   22:25:14.580  fidelity  falha.disparada  tipo=crash
+   22:25:14.580  fidelity  falha.aplicada  ms=0  tipo=crash
+   22:25:14.583  fidelity  resposta.omitida  ms=3  /bonus  statusOmitido=200
+   22:25:14.590  imdtravel  POST /buyTicket -> 500  ms=611

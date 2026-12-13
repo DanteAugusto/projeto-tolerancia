@@ -3,8 +3,8 @@
   "tag": "BASELINE",
   "commit": "3b9830c",
   "maquina": "Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64) | 12 cores, RAM 7.6 GB | Docker version 28.5.2, build ecc6942",
-  "executadoEm": "2026-12-13T21:48:57Z",
-  "duracaoTotalSeg": 79.8,
+  "executadoEm": "2026-12-13T22:26:58Z",
+  "duracaoTotalSeg": 87.4,
   "parametros": {
     "totalCompras": 120,
     "concorrencia": 4,
@@ -12,7 +12,7 @@
     "prazoMaxMs": 5000,
     "faults": {
       "flight": {
-        "p": 0.07,
+        "p": 0.17,
         "ttl": 5
       },
       "convert": {
@@ -31,35 +31,35 @@
   },
   "metricas": {
     "comprasTentadas": 120,
-    "comprasConcluidas201": 53,
+    "comprasConcluidas201": 51,
     "compras201Normais": 0,
     "compras201Degradadas": 0,
     "respostasPorCodigo": {
-      "201": 53,
-      "400": 8,
-      "500": 59
+      "201": 51,
+      "400": 9,
+      "500": 60
     },
     "degradacoes": {},
     "tempoMs": {
-      "media": 2193.3,
+      "media": 2596.6,
       "min": 9,
-      "p50": 772,
-      "p95": 5807,
-      "max": 11272
+      "p50": 825,
+      "p95": 5906,
+      "max": 11105
     },
-    "acimaDoPrazo": 28,
-    "vendasRegistradas": 53,
-    "vendasInvalidas": 8,
-    "assentosConsumidos": 107,
-    "assentosSemVenda": 54,
-    "bonusCreditados": 53,
-    "totalPontosFidelity": 23061
+    "acimaDoPrazo": 40,
+    "vendasRegistradas": 51,
+    "vendasInvalidas": 11,
+    "assentosConsumidos": 110,
+    "assentosSemVenda": 59,
+    "bonusCreditados": 52,
+    "totalPontosFidelity": 22682
   },
   "falhasObservadas": {
-    "tempo": 31,
-    "resposta": 40,
-    "omissao": 7,
-    "crash": 5
+    "tempo": 43,
+    "resposta": 48,
+    "omissao": 12,
+    "crash": 6
   },
   "acoesMecanismos": {
     "flight_cache": 0,

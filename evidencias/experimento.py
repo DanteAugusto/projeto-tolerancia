@@ -30,7 +30,7 @@ DEFAULTS: dict[str, Any] = {
     "prazo_ms": 5000, "drain_wait_sec": 90, "host_port": 8080,
     "catalog_seats": 20, "exchange_min": 5.00, "exchange_max": 6.00,
     "faults": {
-        "flight": {"p": 0.07, "ttl": 5},
+        "flight": {"p": 0.17, "ttl": 5},
         "convert": {"p": 0.10, "ttl": 3},
         "sell": {"p": 0.03, "ttl": 6},
         "bonus": {"p": 0.12, "ttl": 5},

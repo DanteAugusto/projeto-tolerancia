@@ -3,8 +3,8 @@
   "tag": "FAULT-TOLERANT",
   "commit": "d479deb",
   "maquina": "Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64) | 12 cores, RAM 7.6 GB | Docker version 28.5.2, build ecc6942",
-  "executadoEm": "2026-12-13T21:50:28Z",
-  "duracaoTotalSeg": 52.8,
+  "executadoEm": "2026-12-13T22:28:58Z",
+  "duracaoTotalSeg": 53.9,
   "parametros": {
     "totalCompras": 120,
     "concorrencia": 4,
@@ -12,7 +12,7 @@
     "prazoMaxMs": 5000,
     "faults": {
       "flight": {
-        "p": 0.07,
+        "p": 0.17,
         "ttl": 5
       },
       "convert": {
@@ -31,52 +31,52 @@
   },
   "metricas": {
     "comprasTentadas": 120,
-    "comprasConcluidas201": 51,
+    "comprasConcluidas201": 63,
     "compras201Normais": 2,
-    "compras201Degradadas": 49,
+    "compras201Degradadas": 61,
     "respostasPorCodigo": {
-      "200": 18,
-      "201": 51,
-      "503": 51
+      "200": 13,
+      "201": 63,
+      "503": 44
     },
     "degradacoes": {
-      "bonus-deferred": 26,
-      "exchange-rate-cache": 39,
-      "flight-price-cache": 28,
-      "sell-outcome-unknown": 18
+      "bonus-deferred": 51,
+      "exchange-rate-cache": 55,
+      "flight-price-cache": 51,
+      "sell-outcome-unknown": 13
     },
     "tempoMs": {
-      "media": 647.7,
-      "min": 3,
-      "p50": 513,
-      "p95": 2508,
-      "max": 2516
+      "media": 670.1,
+      "min": 5,
+      "p50": 589,
+      "p95": 1719,
+      "max": 1735
     },
     "acimaDoPrazo": 0,
-    "vendasRegistradas": 51,
+    "vendasRegistradas": 63,
     "vendasInvalidas": 0,
-    "assentosConsumidos": 69,
-    "assentosSemVenda": 18,
-    "bonusCreditados": 51,
-    "totalPontosFidelity": 22377
+    "assentosConsumidos": 76,
+    "assentosSemVenda": 13,
+    "bonusCreditados": 63,
+    "totalPontosFidelity": 27678
   },
   "falhasObservadas": {
-    "tempo": 15,
-    "resposta": 22,
-    "omissao": 18,
-    "crash": 5
+    "tempo": 24,
+    "resposta": 15,
+    "omissao": 13,
+    "crash": 13
   },
   "acoesMecanismos": {
-    "flight_cache": 65,
-    "flight_shed": 0,
-    "exchange_invalid": 22,
-    "exchange_cache": 70,
-    "exchange_shed": 14,
-    "sell_unknown": 18,
-    "sell_shed": 37,
-    "bonus_enqueued": 26,
-    "bonus_delivered": 26,
-    "bonus_retry_later": 2,
-    "cb_open_blocks": 161
+    "flight_cache": 62,
+    "flight_shed": 18,
+    "exchange_invalid": 15,
+    "exchange_cache": 63,
+    "exchange_shed": 0,
+    "sell_unknown": 13,
+    "sell_shed": 26,
+    "bonus_enqueued": 51,
+    "bonus_delivered": 51,
+    "bonus_retry_later": 11,
+    "cb_open_blocks": 167
   }
 }
