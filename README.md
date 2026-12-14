@@ -1,19 +1,74 @@
-# IMDTravel — Tolerância a Falhas (Parte 1 · BASELINE e Parte 2 · FAULT-TOLERANT)
+# IMDTravel — Tolerância a Falhas (Partes 1, 2 e 3)
 
-Implementação do serviço orquestrador **IMDTravel** para o projeto da disciplina de Tolerância a
-Falhas (DIMAp/UFRN).
+Implementação do serviço orquestrador **IMDTravel** e avaliação experimental comparativa para a
+disciplina de Tolerância a Falhas (DIMAp/UFRN).
 
-- **Tag `BASELINE` (Parte 1):** versão sem mecanismos de tolerância a falhas, usada como linha de
-  comparação no Passo 1 da Parte 2.
-- **Tag `FAULT-TOLERANT` (Parte 2):** adiciona tolerância a falhas **somente no `IMDTravel`**
-  (sem replicação de containers e sem alterar `AirlinesHub`, `Exchange` ou `Fidelity`), garantindo
-  as propriedades **P1–P7** descritas em `docs/parte2-especificacao.md`.
+- **Tag `BASELINE` (Parte 1 · `3b9830c`):** versão sem mecanismos de tolerância a falhas, usada como
+  linha de comparação.
+- **Tag `FAULT-TOLERANT` (Parte 2 · `d479deb`):** adiciona tolerância a falhas somente no
+  `IMDTravel`, garantindo as propriedades **P1–P7** descritas em `docs/parte2-especificacao.md`.
+- **Parte 3 (Relatório, Vídeo e Evidências):** comparação experimental entre `BASELINE` e
+  `FAULT-TOLERANT` com as 4 falhas ligadas simultaneamente.
 
 ## Equipe
 
 - **Paulo Vitor Lima Borges**
 - **Jamilly Emilly da Silva Campelo**
 - **Dante Augusto Bezerra Pinto**
+
+## Parte 3 — Relatório, Vídeo e Avaliação Experimental
+
+- **Relatório (PDF):** [`relatorio-parte3.pdf`](./relatorio-parte3.pdf)
+- **Vídeo da apresentação (~20 min):** [Assistir no Google Drive](https://drive.google.com/file/d/1gpNvbcfMB75QSbjLf9PhkZxzvZ1PyIHR/view?usp=drivesdk)
+- **Evidências e comparação detalhada:** [`evidencias/comparacao.md`](./evidencias/comparacao.md) · [`evidencias/baseline/`](./evidencias/baseline/) · [`evidencias/fault-tolerant/`](./evidencias/fault-tolerant/)
+
+### Como executar o experimento da Parte 3
+
+Pré-requisitos: `python3` (apenas biblioteca padrão), Docker com Compose v2 e `git`.
+
+Na raiz do repositório:
+
+```bash
+# Garante que as tags BASELINE e FAULT-TOLERANT existem localmente
+git fetch origin --tags
+
+# Executa BASELINE e FAULT-TOLERANT em sequência e gera a tabela comparativa em evidencias/
+python3 evidencias/experimento.py
+
+# Para executar contra apenas uma versão:
+python3 evidencias/experimento.py baseline
+python3 evidencias/experimento.py fault-tolerant
+```
+
+O script cria `git worktree`s isolados para cada tag, derruba e recria os containers com volumes
+zerados (`docker compose down -v`), dispara a mesma carga nas duas versões e coleta métricas,
+`/sales`, estoque no `AirlinesHub`, `/points` e logs estruturados em `evidencias/`.
+
+### Parâmetros utilizados
+
+- **Carga:** `120` compras, `4` workers simultâneos em ondas a cada `1,8 s`, distribuídas em `9` pares `(voo, dia)` (`20` assentos por par = `180` assentos), prazo `5000 ms`.
+- **Imagens das dependências:** tag `parte2` (`gibeonufrn/imdtravel-*:parte2`), `EXCHANGE_MIN=5.00`, `EXCHANGE_MAX=6.00`.
+- **Falhas simultâneas (idênticas nas duas versões):**
+  - `GET /flight` (Tempo): `FAULT_FLIGHT_P=0.17`, `FAULT_FLIGHT_TTL_SEC=5`
+  - `GET /convert` (Resposta): `FAULT_CONVERT_P=0.10`, `FAULT_CONVERT_TTL_SEC=3`
+  - `POST /sell` (Omissão): `FAULT_SELL_P=0.03`, `FAULT_SELL_TTL_SEC=6`
+  - `POST /bonus` (Crash): `FAULT_BONUS_P=0.12`, `FAULT_BONUS_TTL_SEC=5`
+- **Ambiente da coleta oficial:** WSL2 Linux 6.6 (`x86_64`), 12 cores, 7,6 GB RAM, Docker 28.5.2.
+
+### Resumo dos resultados (`120` compras · 4 falhas simultâneas)
+
+| Medida | `BASELINE` (`3b9830c`) | `FAULT-TOLERANT` (`d479deb`) |
+|---|---|---|
+| Compras tentadas | 120 | 120 |
+| Compras concluídas (`201`) | 51 | **63** (2 normais, 61 degradadas) |
+| Respostas por código HTTP | `201`: 51, `400`: 9, `500`: 60 | `200`: 13, `201`: 63, `503`: 44 |
+| Tempo médio / p95 / máximo | 2596,6 / 5906 / 11105 ms | **670,1 / 1719 / 1735 ms** |
+| Compras acima do prazo (`> 5000 ms`) | 40 | **0** |
+| Vendas com valor inválido em `/sales` | 11 | **0** |
+| Assentos consumidos sem venda registrada | 59 (110 vs 51) | **13** (76 vs 63) |
+| Bônus devidos × bônus creditados | 110 (assentos) / 51 (vendas) × 52 | **63 (vendas) × 63** |
+
+Saídas completas e logs correlacionados de cada mecanismo em ação estão em [`evidencias/`](./evidencias/).
 
 ## Stack e Arquitetura
 

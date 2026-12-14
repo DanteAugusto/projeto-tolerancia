@@ -16,18 +16,17 @@ git fetch origin --tags
 python3 evidencias/experimento.py
 ```
 
-Para rodar só uma tag ou testar com menos compras:
+Para rodar só uma tag:
 
 ```bash
 python3 evidencias/experimento.py baseline
 python3 evidencias/experimento.py fault-tolerant
-python3 evidencias/experimento.py --compras 40 --out-dir /tmp/demo
 ```
 
 ## Configuração padrão
 
 - `120` compras, `4` workers simultâneos (ondas a cada `1.8s`, ~54s mínimo de janela)
-- `GET /flight`: `p=0.07`, `ttl=5s`
+- `GET /flight`: `p=0.17`, `ttl=5s`
 - `GET /convert`: `p=0.10`, `ttl=3s`
 - `POST /sell`: `p=0.03`, `ttl=6s`
 - `POST /bonus`: `p=0.12`, `ttl=5s`
